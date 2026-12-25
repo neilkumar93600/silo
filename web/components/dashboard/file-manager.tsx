@@ -42,6 +42,8 @@ import { FileInfoDialog } from "@/components/dashboard/file-info-dialog"
 import { MoveFileDialog } from "@/components/dashboard/move-file-dialog"
 import { FileSortMenu, type SortDirection, type SortKey } from "@/components/dashboard/file-toolbar"
 import { BulkActionBar } from "@/components/dashboard/bulk-action-bar"
+import { categoriseFile } from "@/components/dashboard/storage-breakdown"
+import { cn } from "@/lib/utils"
 
 type ViewMode = "list" | "grid"
 
@@ -55,7 +57,11 @@ type FileManagerProps = {
     | { type: "home" }
 }
 
-const SECTION_LABEL = "font-mono text-[11px] tracking-[0.05em] uppercase text-ash-wisp select-none"
+const SECTION_LABEL = "text-base font-semibold text-foreground"
+
+// Labels match categoriseFile(); archives and anything unrecognised show under All.
+const TYPE_FILTERS = ["All", "Images", "Videos", "Audio", "Documents"] as const
+type TypeFilter = (typeof TYPE_FILTERS)[number]
 
 type CachedListing = {
   files: FileRecord[]
@@ -91,6 +97,7 @@ export function FileManager({ query = "", mode = { type: "folder", folderId: "ro
   const [viewMode, setViewMode] = useState<ViewMode>("grid")
   const [sortKey, setSortKey] = useState<SortKey>("date")
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("All")
 
   // Multi-Selection State
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
@@ -204,9 +211,12 @@ export function FileManager({ query = "", mode = { type: "folder", folderId: "ro
   const visibleFiles = useMemo(() => {
     if (!files) return []
 
-    const filtered = query.trim()
-      ? files.filter((f) => f.originalName.toLowerCase().includes(query.trim().toLowerCase()))
-      : files
+    const q = query.trim().toLowerCase()
+    const filtered = files.filter(
+      (f) =>
+        (!q || f.originalName.toLowerCase().includes(q)) &&
+        (typeFilter === "All" || categoriseFile(f) === typeFilter)
+    )
 
     const sorted = [...filtered].sort((a, b) => {
       let cmp = 0
@@ -217,7 +227,7 @@ export function FileManager({ query = "", mode = { type: "folder", folderId: "ro
     })
 
     return sorted
-  }, [files, query, sortKey, sortDirection])
+  }, [files, query, typeFilter, sortKey, sortDirection])
 
   const selectedFiles = useMemo(() => {
     if (!files || selectedIds.size === 0) return []
@@ -463,12 +473,12 @@ export function FileManager({ query = "", mode = { type: "folder", folderId: "ro
     (isFolderMode && mode.folderId === "root" && parents.length === 0 && isEmpty) || (isHomeMode && isEmpty)
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 p-4 md:p-8">
       {isFolderMode && <FolderBreadcrumb parents={parents} current={currentFolder} />}
 
       {showFolders && visibleFolders.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <span className={SECTION_LABEL}>Folders</span>
+        <section aria-label="Folders" className="flex flex-col gap-4">
+          <h2 className={SECTION_LABEL}>Folders</h2>
           <FolderGrid
             folders={visibleFolders}
             onRename={setRenameTarget}
@@ -476,124 +486,151 @@ export function FileManager({ query = "", mode = { type: "folder", folderId: "ro
             onToggleStar={handleToggleStarFolder}
             onDropFile={handleDropFileToFolder}
           />
-        </div>
+        </section>
       )}
 
-      <Card className="border border-lavender-mist bg-eclipse-black text-ink-black">
-        <CardContent className="flex flex-col gap-4 p-6">
-          {files === null ? (
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-9 w-full bg-lavender-mist/40" />
-              <Skeleton className="h-10 w-full bg-lavender-mist/40" />
-              <Skeleton className="h-10 w-full bg-lavender-mist/40" />
-              <Skeleton className="h-10 w-full bg-lavender-mist/40" />
-            </div>
-          ) : isEmpty ? (
-            isRootHero ? (
-              <div className="animate-fade-in-scale flex flex-col items-center gap-2 py-12 text-center">
-                <div className="h-44 w-56">
-                  <FolderComponent color="brand" size="sm" />
-                </div>
-                <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink-black">Welcome to Silo</h2>
-                <p className="max-w-sm font-mono text-[11px] text-ash-wisp">
-                  Use the New button in the sidebar or drag and drop files anywhere to upload.
-                </p>
+      <section aria-label="Files" className="flex flex-col gap-5 text-ink-black">
+        {files === null ? (
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] sm:gap-x-4">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} className="aspect-[3/2] w-full rounded-lg bg-lavender-mist/40" />
+            ))}
+          </div>
+        ) : isEmpty ? (
+          isRootHero ? (
+            <div className="animate-fade-in-scale flex flex-col items-center gap-2 py-12 text-center">
+              <div className="h-44 w-56">
+                <FolderComponent color="brand" size="sm" />
               </div>
-            ) : (
-              <div className="py-12 text-center font-mono text-sm text-ash-wisp">
-                {mode.type === "recent"
-                  ? "No files uploaded yet."
-                  : mode.type === "starred"
-                    ? "Nothing starred yet."
-                    : mode.type === "shared"
-                      ? "Nothing shared with you yet."
-                      : "Nothing here yet. Use the New button in the sidebar."}
-              </div>
-            )
-          ) : files.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-12 text-center">
-              <FolderGlyph empty className="w-16 opacity-80" />
-              <p className="font-mono text-sm text-ash-wisp">No files in this folder yet.</p>
+              <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink-black">Welcome to Silo</h2>
+              <p className="max-w-sm font-mono text-[11px] text-ash-wisp">
+                Use the New button in the sidebar or drag and drop files anywhere to upload.
+              </p>
             </div>
           ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <span className={SECTION_LABEL}>Files</span>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5 rounded-lg border border-lavender-mist p-0.5">
-                    <Button
-                      variant={viewMode === "list" ? "secondary" : "ghost"}
-                      size="icon-sm"
-                      aria-label="List view"
-                      onClick={() => setViewMode("list")}
-                      className={viewMode === "list" ? "bg-cream-canvas text-ink-black" : "text-silver-smoke hover:text-ink-black"}
-                    >
-                      <ListIcon />
-                    </Button>
-                    <Button
-                      variant={viewMode === "grid" ? "secondary" : "ghost"}
-                      size="icon-sm"
-                      aria-label="Grid view"
-                      onClick={() => setViewMode("grid")}
-                      className={viewMode === "grid" ? "bg-cream-canvas text-ink-black" : "text-silver-smoke hover:text-ink-black"}
-                    >
-                      <LayoutGridIcon />
-                    </Button>
-                  </div>
-                  <FileSortMenu
-                    sortKey={sortKey}
-                    sortDirection={sortDirection}
-                    onSortChange={(key: SortKey, direction: SortDirection) => {
-                      setSortKey(key)
-                      setSortDirection(direction)
+            <div className="py-12 text-center font-mono text-sm text-ash-wisp">
+              {mode.type === "recent"
+                ? "No files uploaded yet."
+                : mode.type === "starred"
+                  ? "Nothing starred yet."
+                  : mode.type === "shared"
+                    ? "Nothing shared with you yet."
+                    : "Nothing here yet. Use the New button in the sidebar."}
+            </div>
+          )
+        ) : files.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-12 text-center">
+            <FolderGlyph empty className="w-16 opacity-80" />
+            <p className="font-mono text-sm text-ash-wisp">No files in this folder yet.</p>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <h2 className={SECTION_LABEL}>Files</h2>
+              <div
+                role="group"
+                aria-label="Filter by file type"
+                className="order-last flex w-full gap-1 overflow-x-auto p-0.5 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! lg:order-none lg:w-auto"
+              >
+                {TYPE_FILTERS.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    aria-pressed={typeFilter === type}
+                    onClick={() => {
+                      setTypeFilter(type)
+                      // Bulk actions must never hit files the filter just hid.
+                      handleClearSelection()
                     }}
-                  />
-                </div>
+                    className={cn(
+                      "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      typeFilter === type
+                        ? "border-laser-violet bg-accent text-ink-black"
+                        : "border-transparent text-silver-smoke hover:text-ink-black"
+                    )}
+                  >
+                    {type}
+                  </button>
+                ))}
               </div>
-              {visibleFiles.length === 0 ? (
-                <div className="py-12 text-center font-mono text-sm text-ash-wisp">
-                  No files match &quot;{query}&quot;.
+              <div className="ml-auto flex items-center gap-2">
+                <div className="flex items-center gap-0.5 rounded-lg border border-lavender-mist p-0.5">
+                  <Button
+                    variant={viewMode === "list" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    aria-label="List view"
+                    onClick={() => setViewMode("list")}
+                    className={viewMode === "list" ? "bg-carbon-ink text-ink-black" : "text-silver-smoke hover:text-ink-black"}
+                  >
+                    <ListIcon />
+                  </Button>
+                  <Button
+                    variant={viewMode === "grid" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    aria-label="Grid view"
+                    onClick={() => setViewMode("grid")}
+                    className={viewMode === "grid" ? "bg-carbon-ink text-ink-black" : "text-silver-smoke hover:text-ink-black"}
+                  >
+                    <LayoutGridIcon />
+                  </Button>
                 </div>
-              ) : viewMode === "grid" ? (
-                <FileGrid
-                  files={visibleFiles}
-                  selectedIds={selectedIds}
-                  onToggleSelect={handleToggleSelect}
-                  onPreview={setPreviewFile}
-                  onHoverFile={setFocusedFileId}
-                  onDownload={(file) => drive.downloadFile(file)}
-                  onCopyLink={handleCopyLink}
-                  onDelete={handleTrashFile}
-                  onRename={setRenameFileTarget}
-                  onShare={setShareTarget}
-                  onShowInfo={setInfoTarget}
-                  onMove={setMoveTarget}
-                  onToggleStar={handleToggleStarFile}
-                  readOnly={readOnly}
+                <FileSortMenu
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSortChange={(key: SortKey, direction: SortDirection) => {
+                    setSortKey(key)
+                    setSortDirection(direction)
+                  }}
                 />
-              ) : (
-                <FileTable
-                  files={visibleFiles}
-                  selectedIds={selectedIds}
-                  onToggleSelect={handleToggleSelect}
-                  onToggleSelectAll={handleToggleSelectAll}
-                  onPreview={setPreviewFile}
-                  onToggleVisibility={handleToggleVisibility}
-                  onDownload={(file) => drive.downloadFile(file)}
-                  onCopyLink={handleCopyLink}
-                  onDelete={handleTrashFile}
-                  onRename={setRenameFileTarget}
-                  onShare={setShareTarget}
-                  onShowInfo={setInfoTarget}
-                  onMove={setMoveTarget}
-                  onToggleStar={handleToggleStarFile}
-                  readOnly={readOnly}
-                />
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            </div>
+            {visibleFiles.length === 0 ? (
+              <div className="py-12 text-center font-mono text-sm text-ash-wisp">
+                {query.trim() ? <>No files match &quot;{query}&quot;.</> : `No ${typeFilter.toLowerCase()} here.`}
+              </div>
+            ) : viewMode === "grid" ? (
+              <FileGrid
+                files={visibleFiles}
+                selectedIds={selectedIds}
+                onToggleSelect={handleToggleSelect}
+                onPreview={setPreviewFile}
+                onHoverFile={setFocusedFileId}
+                onDownload={(file) => drive.downloadFile(file)}
+                onCopyLink={handleCopyLink}
+                onDelete={handleTrashFile}
+                onRename={setRenameFileTarget}
+                onShare={setShareTarget}
+                onShowInfo={setInfoTarget}
+                onMove={setMoveTarget}
+                onToggleStar={handleToggleStarFile}
+                readOnly={readOnly}
+              />
+            ) : (
+              <Card className="border border-lavender-mist bg-eclipse-black text-ink-black">
+                <CardContent className="px-6">
+                  <FileTable
+                    files={visibleFiles}
+                    selectedIds={selectedIds}
+                    onToggleSelect={handleToggleSelect}
+                    onToggleSelectAll={handleToggleSelectAll}
+                    onPreview={setPreviewFile}
+                    onToggleVisibility={handleToggleVisibility}
+                    onDownload={(file) => drive.downloadFile(file)}
+                    onCopyLink={handleCopyLink}
+                    onDelete={handleTrashFile}
+                    onRename={setRenameFileTarget}
+                    onShare={setShareTarget}
+                    onShowInfo={setInfoTarget}
+                    onMove={setMoveTarget}
+                    onToggleStar={handleToggleStarFile}
+                    readOnly={readOnly}
+                  />
+                </CardContent>
+              </Card>
+            )}
+          </>
+        )}
+      </section>
 
       {/* Floating Bulk Action Bar */}
       <BulkActionBar
