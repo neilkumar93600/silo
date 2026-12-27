@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ShowcaseSignup } from "@/components/auth/ShowcaseSignup";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+
+// Pill input from the glass system; 16px text everywhere (no iOS zoom).
+const FIELD = "input-harvest h-12 px-5 text-base md:text-base placeholder:text-ash-wisp";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -48,55 +50,51 @@ export default function SignupPage() {
       setLoading(false);
       return;
     }
-    toast.success("Account created — enter the code we emailed you.");
+    toast.success("Account created, enter the code we emailed you.");
     router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
   };
 
   return (
     <AuthLayout showcase={<ShowcaseSignup />}>
-      <div className="flex flex-col space-y-5">
-        <div className="animate-fade-in-up">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b997ff]/15 border border-[#b997ff]/30 text-[10px] font-mono text-[#b997ff] mb-2.5">
-            <ShieldCheck className="size-3 text-[#00f575]" />
-            <span>Zero-Knowledge Setup</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#f1f0ec] mb-1.5">
-            Create Your{" "}
-            <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-              Vault
-            </span>
+      <div className="flex flex-col gap-6">
+        <div>
+          <p className="badge-harvest mb-4 inline-flex items-center gap-1.5 px-3 py-1 font-mono text-xs">
+            <ShieldCheck className="size-3.5" aria-hidden="true" />
+            Free account
+          </p>
+          <h1 className="mb-2.5 text-4xl font-bold leading-[1.02] tracking-[-0.03em] text-paper-white sm:text-[2.75rem]">
+            Make your <span className="text-[#c9b6ff]">vault</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#d0c9c4] leading-relaxed">
-            Instant 5 GB encrypted storage. Client-side privacy guaranteed.
+          <p className="text-base leading-relaxed text-silver-smoke">
+            5 GB free. Every file you upload stays private until you share it.
           </p>
         </div>
 
-        <form
-          className="space-y-3.5 animate-fade-in-up stagger-1"
-          onSubmit={handleSubmit}
-        >
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
-              Full Name
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="full-name" className="pl-1 text-sm font-medium text-silver-smoke">
+              Full name
             </label>
             <Input
+              id="full-name"
               type="text"
               placeholder="Alex Chen"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-11 rounded-xl px-4 transition-all duration-200"
+              className={FIELD}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               autoComplete="name"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
-              Email Address
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email-address" className="pl-1 text-sm font-medium text-silver-smoke">
+              Email address
             </label>
             <Input
+              id="email-address"
               type="email"
               placeholder="you@company.com"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-11 rounded-xl px-4 transition-all duration-200"
+              className={FIELD}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -104,13 +102,14 @@ export default function SignupPage() {
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="password" className="pl-1 text-sm font-medium text-silver-smoke">
               Password
             </label>
             <PasswordInput
-              placeholder="Min. 8 characters"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-11 rounded-xl px-4 transition-all duration-200"
+              id="password"
+              placeholder="At least 8 characters"
+              className={FIELD}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -120,13 +119,14 @@ export default function SignupPage() {
             <PasswordStrengthMeter password={password} />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
-              Confirm Password
+          <div className="flex flex-col gap-2">
+            <label htmlFor="confirm-password" className="pl-1 text-sm font-medium text-silver-smoke">
+              Confirm password
             </label>
             <PasswordInput
-              placeholder="Repeat your password"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-11 rounded-xl px-4 transition-all duration-200"
+              id="confirm-password"
+              placeholder="Type it once more"
+              className={FIELD}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
@@ -135,32 +135,32 @@ export default function SignupPage() {
           </div>
 
           {authError && (
-            <p className="text-xs text-[#ff5632] bg-[#ff5632]/10 border border-[#ff5632]/25 rounded-xl px-3.5 py-2.5 font-mono">
+            <p className="rounded-2xl border border-destructive/35 bg-destructive/10 px-4 py-3 text-sm text-[#fca5a5]">
               {authError}
             </p>
           )}
 
-          <Button
+          <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl font-bold mt-2 bg-[#00f575] hover:bg-[#00f575]/90 text-black shadow-[0_0_20px_rgba(0,245,117,0.35)] transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+            className="btn-primary-harvest mt-1 inline-flex h-12 w-full items-center justify-center gap-2 text-base focus-visible:outline-2 focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Generating Encryption Keys…" : "Initialize Vault & Get Started"}
-            {!loading && <ArrowRight className="w-4 h-4 ml-1.5" />}
-          </Button>
+            {loading ? "Creating your account…" : "Create account"}
+            {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
+          </button>
 
-          <p className="text-[11px] text-[#a5a2a5] text-center leading-relaxed">
+          <p className="text-center text-xs leading-relaxed text-ash-wisp">
             By creating an account you agree to our{" "}
             <Link
               href="/terms"
-              className="underline underline-offset-2 hover:text-[#b997ff] transition-colors cursor-pointer"
+              className="rounded underline underline-offset-2 transition-colors hover:text-[#c9b6ff] focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Terms
             </Link>{" "}
             and{" "}
             <Link
               href="/privacy"
-              className="underline underline-offset-2 hover:text-[#b997ff] transition-colors cursor-pointer"
+              className="rounded underline underline-offset-2 transition-colors hover:text-[#c9b6ff] focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Privacy Policy
             </Link>
@@ -168,18 +168,16 @@ export default function SignupPage() {
           </p>
         </form>
 
-        <p className="text-center text-[#d0c9c4] text-xs sm:text-sm animate-fade-in-up stagger-2">
+        <p className="text-center text-sm text-silver-smoke">
           Already have an account?{" "}
           <Link
             href="/login"
-            className="text-[#00f575] font-semibold hover:underline cursor-pointer"
+            className="rounded font-semibold text-[#c9b6ff] underline decoration-[#c9b6ff]/40 underline-offset-4 transition-colors hover:decoration-[#c9b6ff] focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Sign in
           </Link>
         </p>
-
       </div>
     </AuthLayout>
   );
 }
-

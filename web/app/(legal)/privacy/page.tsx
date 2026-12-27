@@ -1,3 +1,11 @@
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: "What Silo collects, why, and how long it keeps it.",
+  alternates: { canonical: "/privacy" },
+}
+
 export default function PrivacyPage() {
   return (
     <>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
-
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
@@ -7,50 +5,40 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Getharvest Style System (web/DESIGN.md) ──────────────────────────
-   Theme: Light
-   Golden hour workbench — warm cream canvas (#fff8f1), white floating cards (#ffffff),
-   and one vivid harvest flame orange (#fa5d00) accent. ────────────── */
+/* Silo style system (web/DESIGN.md): dark canvas #1e1e1e, frosted glass
+   surfaces, one violet accent #a381ff. Legacy Harvest token names are kept
+   so components follow the new values without renames. */
 :root {
-  --background: #fff8f1; /* Cream Canvas */
-  --foreground: #1d1e1c; /* Ink Black */
-  --card: #ffffff; /* Paper White */
-  --card-foreground: #1d1e1c;
-  --popover: #ffffff;
-  --popover-foreground: #1d1e1c;
-  --primary: #fa5d00; /* Harvest Flame */
-  --primary-foreground: #ffffff;
-  --secondary: #fff8f1;
-  --secondary-foreground: #1d1e1c;
-  --muted: #fff8f1;
-  --muted-foreground: #615f5c; /* Warm Stone */
-  --accent: #fee3b5; /* Marigold Glow */
-  --accent-foreground: #1d1e1c;
+  --background: #1e1e1e;
+  --foreground: #e5e7e6;
+  --card: #262626;
+  --card-foreground: #e5e7e6;
+  --popover: #262626;
+  --popover-foreground: #e5e7e6;
+  --primary: #a381ff;
+  --primary-foreground: #141414;
+  --secondary: #2c2c2c;
+  --secondary-foreground: #e5e7e6;
+  --muted: #2c2c2c;
+  --muted-foreground: #bbbbbb;
+  --accent: #2a2340;
+  --accent-foreground: #e5e7e6;
   --destructive: #ef4444;
-  --border: #e3d6c5; /* Parchment Shadow */
-  --input: #c0bbb6; /* Bone */
-  --ring: #fa5d00; /* Harvest Flame */
-
-  /* Getharvest Design Tokens */
-  --color-harvest-flame: #fa5d00;
-  --color-marigold-glow: #fee3b5;
-  --color-parchment-shadow: #e3d6c5;
-  --color-ink-black: #1d1e1c;
-  --color-paper-white: #ffffff;
-  --color-cream-canvas: #fff8f1;
-  --color-mist-gray: #d9d9d9;
-  --color-warm-stone: #615f5c;
-  --color-driftwood: #8e8b87;
-  --color-ironwood: #4a4a47;
-  --color-ash: #777571;
-  --color-bone: #c0bbb6;
-  --color-smoke: #a5a19c;
-  --color-graphite: #999999;
+  --border: #383838;
+  --input: #757575; /* 3.3:1 on #262626, WCAG 1.4.11 */
+  --ring: #a381ff;
 
   /* Typography scale */
-  --font-muotoweb: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-monarch: 'Playfair Display', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Fonts load through next/font in app/layout.tsx (no render-blocking @import) */
+  --font-muotoweb: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-monarch: var(--font-archivo), ui-sans-serif, sans-serif; /* no serif in this system */
+  --font-button: var(--font-figtree), ui-sans-serif, sans-serif;
+  --font-mono-stack: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion (emil): strong custom curves, one family */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --radius: 1rem; /* 16px default */
   --radius-cards: 1.25rem; /* 20px */
@@ -59,23 +47,36 @@
 @theme inline {
   --font-sans: var(--font-muotoweb);
   --font-serif: var(--font-monarch);
-  --font-mono: var(--font-mono);
+  --font-mono: var(--font-mono-stack);
+  --font-freckle: var(--font-freckle-face), ui-sans-serif, sans-serif;
 
   /* Colors */
-  --color-harvest-flame: #fa5d00;
-  --color-marigold-glow: #fee3b5;
-  --color-parchment-shadow: #e3d6c5;
-  --color-ink-black: #1d1e1c;
-  --color-paper-white: #ffffff;
-  --color-cream-canvas: #fff8f1;
-  --color-mist-gray: #d9d9d9;
-  --color-warm-stone: #615f5c;
-  --color-driftwood: #8e8b87;
-  --color-ironwood: #4a4a47;
-  --color-ash: #777571;
-  --color-bone: #c0bbb6;
-  --color-smoke: #a5a19c;
-  --color-graphite: #999999;
+  --color-harvest-flame: #a381ff;
+  --color-marigold-glow: #2a2340;
+  --color-parchment-shadow: #383838;
+  --color-ink-black: #e5e7e6;
+  --color-paper-white: #262626;
+  --color-cream-canvas: #1e1e1e;
+  --color-mist-gray: #383838;
+  --color-warm-stone: #bbbbbb;
+  --color-driftwood: #a3a3a3;
+  --color-ironwood: #d4d4d4;
+  --color-ash: #9a9a9a;
+  --color-bone: #4a4a4a;
+  --color-smoke: #8f8f8f;
+  --color-graphite: #8f8f8f;
+
+  /* Token names are legacy (Harvest era); values are the dark Silo system.
+     See DESIGN.md. Every text pair passes AA on #1e1e1e / #262626. */
+  --color-laser-violet: #a381ff;
+  --color-link-blue: #a381ff;
+  --color-lavender-mist: #383838;
+  --color-silver-smoke: #bbbbbb;
+  --color-ash-wisp: #9a9a9a;
+  --color-eclipse-black: #262626; /* card surface */
+  --color-carbon-ink: #2c2c2c; /* nested surfaces, inputs */
+  --color-void-plum: #000000;
+  --color-signal-green: #4ade80;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -105,9 +106,9 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-harvest-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.2);
-  --shadow-harvest-lg: 6px 4px 24px 0 rgba(250, 166, 0, 0.25);
-  --shadow-harvest-card: 0 8px 30px 0 rgba(227, 214, 197, 0.5);
+  --shadow-harvest-sm: none;
+  --shadow-harvest-lg: none;
+  --shadow-harvest-card: none;
 }
 
 @layer base {
@@ -117,11 +118,12 @@
   }
   body {
     @apply bg-cream-canvas text-ink-black font-sans antialiased;
-    background-color: #fff8f1;
-    color: #1d1e1c;
+    background-color: #1e1e1e;
+    color: #e5e7e6;
   }
   html {
     @apply font-sans;
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
@@ -139,14 +141,14 @@
 
 /* ── Selection Color ────────────────────────────────────── */
 ::selection {
-  background-color: #fee3b5;
-  color: #1d1e1c;
+  background-color: #a381ff;
+  color: #141414;
 }
 
 /* ── Scrollbar ──────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(250, 93, 0, 0.25) transparent;
+  scrollbar-color: rgba(163, 129, 255, 0.35) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
@@ -156,57 +158,139 @@
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(250, 93, 0, 0.2);
+  background: rgba(163, 129, 255, 0.3);
   border-radius: 8px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(250, 93, 0, 0.4);
+  background: rgba(163, 129, 255, 0.55);
 }
 
 /* ── Component Classes (web/DESIGN.md) ──────────────────── */
+/* ── Silo glass system ──────────────────────────────────────
+   Frosted glass = privacy screen. Panels blur what sits behind them;
+   sharing clears the frost. No drop shadows: depth is tone, blur, hairlines. */
 .btn-primary-harvest {
-  background-color: #fa5d00;
-  color: #ffffff;
+  /* Near-black label on Iris Spark: 5.6:1 (white on #a381ff is 2.9:1, fails AA). */
+  background-color: #a381ff;
+  background-image: linear-gradient(to top, #e5e7e6 50%, transparent 50%);
+  background-size: 100% 200%;
+  background-position: top;
+  color: #141414;
+  font-family: var(--font-button);
   font-weight: 600;
-  border-radius: 16px;
-  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
+  border-radius: 300px;
+  transition: background-position 240ms var(--ease-out), color 240ms var(--ease-out), transform 160ms var(--ease-out);
 }
-.btn-primary-harvest:hover {
-  background-color: #e05300;
-  box-shadow: 0 4px 12px 0 rgba(250, 93, 0, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  /* Hover: bone light floods up from the base, the frost lifting off */
+  .btn-primary-harvest:hover { background-position: bottom; }
+}
+.btn-primary-harvest:active { transform: scale(0.97); }
+
+.glass {
+  background-color: rgba(30, 30, 30, 0.55);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.glass-strong {
+  background-color: rgba(20, 20, 20, 0.72);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .card-harvest {
-  background-color: #ffffff;
-  border: 1px solid #e3d6c5;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px 0 rgba(227, 214, 197, 0.35);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: rgba(38, 38, 38, 0.6);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  transition: border-color 250ms var(--ease-out), transform 250ms var(--ease-out);
 }
-.card-harvest:hover {
-  border-color: #fa5d00;
-  box-shadow: 6px 4px 24px 0 rgba(250, 166, 0, 0.25);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .card-harvest:hover { border-color: rgba(163, 129, 255, 0.55); transform: translateY(-2px); }
 }
 
 .input-harvest {
-  background-color: #ffffff;
-  border: 1px solid #c0bbb6;
-  border-radius: 16px;
-  color: #1d1e1c;
-  transition: all 0.2s ease;
+  background-color: rgba(30, 30, 30, 0.7);
+  border: 1px solid #757575;
+  border-radius: 99px;
+  color: #e5e7e6;
+  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 .input-harvest:focus-visible {
-  border-color: #fa5d00 !important;
-  box-shadow: 0 0 0 3px rgba(250, 93, 0, 0.2) !important;
+  border-color: #a381ff !important;
+  box-shadow: 0 0 0 3px rgba(163, 129, 255, 0.25) !important;
   outline: none !important;
 }
 
 .badge-harvest {
-  background-color: #fee3b5;
-  color: #fa5d00;
-  border: 1px solid rgba(250, 93, 0, 0.25);
-  border-radius: 9999px;
+  background-color: rgba(163, 129, 255, 0.12);
+  color: #c9b6ff;
+  border: 1px solid rgba(163, 129, 255, 0.3);
+  border-radius: 300px;
   font-weight: 600;
+}
+
+/* Static ambient light behind glass in sections with no photo. No animation. */
+.ambient {
+  background-image:
+    radial-gradient(40% 35% at 15% 20%, rgba(163, 129, 255, 0.16), transparent 70%),
+    radial-gradient(35% 30% at 85% 70%, rgba(255, 170, 90, 0.08), transparent 70%);
+}
+
+/* ── Entrance motion ────────────────────────────────────────
+   These classes were referenced across hero, auth and dashboard but never
+   defined, so every element wrapped in `opacity-0` stayed invisible.
+   `both` fill holds the start frame during the delay and the end frame after. */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-scale-flat {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0.04); }
+  to { transform: none; }
+}
+@keyframes blink-cursor {
+  50% { opacity: 0; }
+}
+
+@utility animate-fade-in-up { animation: fade-in-up 560ms var(--ease-out) both; }
+@utility animate-rise-in { animation: rise-in 700ms var(--ease-out) both; }
+@utility animate-fade-down { animation: fade-down 480ms var(--ease-out) both; }
+@utility animate-fade-scale-flat { animation: fade-scale-flat 640ms var(--ease-out) both; }
+@utility animate-fade-in-scale { animation: fade-scale-flat 480ms var(--ease-out) both; }
+@utility animate-bar-grow { animation: bar-grow 700ms var(--ease-out) both; transform-origin: bottom; }
+@utility animate-blink-cursor { animation: blink-cursor 1s steps(1) infinite; }
+
+/* Reduced motion: everything visible and still, nothing hidden. */
+/* Hero photo: a 40s drift, transform only. The reduced-motion block below flattens it to one frame. */
+@keyframes hero-drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1%, -0.6%, 0); } }
+.hero-drift { animation: hero-drift 40s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  /* Scroll reveals (motion whileInView) server-render hidden; with reduced motion they show at once. */
+  .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }

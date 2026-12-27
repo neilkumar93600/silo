@@ -9,101 +9,88 @@ interface AuthLayoutProps {
   showcase: React.ReactNode;
 }
 
+// Scrim stops are load-bearing for AA: text sits on alpha >= .72 at the top and
+// bottom edges, and on .glass-strong panels over alpha >= .45 in the middle.
+const SCRIM =
+  "bg-[linear-gradient(to_bottom,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.45)_24%,rgba(0,0,0,0.45)_72%,rgba(0,0,0,0.85)_100%)]";
+
 export function AuthLayout({ children, showcase }: AuthLayoutProps) {
   return (
-    <div className="lg:grid lg:grid-cols-12 bg-cream-canvas text-ink-black lg:h-screen min-h-screen overflow-x-hidden">
-      {/* Left Column: Vault Showcase (7 cols on lg screens) */}
-      <div className="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-6 xl:p-8 2xl:p-10 border-r border-parchment-shadow overflow-hidden bg-white">
-        {/* Cinematic Artwork Background */}
-        <div className="absolute inset-0 z-0 pointer-events-none select-none">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="min-h-dvh bg-background text-foreground outline-none lg:grid lg:grid-cols-12"
+    >
+      {/* Left: cosmic artwork, full bleed, with the showcase frosted over it (desktop only) */}
+      <div className="relative isolate hidden overflow-hidden p-6 lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:self-start xl:p-8 2xl:p-10">
+        <div className="pointer-events-none absolute inset-0 -z-10 select-none" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/auth-artwork.jpg"
-            alt="Silo Vault Artwork"
-            className="h-full w-full object-cover opacity-10 mix-blend-luminosity scale-105"
+            src="/auth-artwork.webp"
+            alt=""
+            width={1400}
+            height={1875}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-white via-white/92 to-white/70" />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-transparent to-white" />
+          <div className={`absolute inset-0 ${SCRIM}`} />
+          {/* Soft seam into the form column */}
+          <div className="absolute inset-y-0 right-0 w-1/3 bg-linear-to-r from-transparent to-background/80" />
         </div>
 
-        {/* Background Grid & Warm Radial Glows */}
-        <div
-          className="absolute inset-0 bg-[linear-gradient(rgba(250,93,0,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(250,93,0,0.05)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none opacity-80 z-0"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute top-1/4 left-1/4 size-80 bg-marigold-glow/60 rounded-full blur-[130px] pointer-events-none z-0"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute bottom-1/4 right-1/4 size-72 bg-harvest-flame/8 rounded-full blur-[110px] pointer-events-none z-0"
-          aria-hidden="true"
-        />
-
-        {/* Top Header */}
-        <div className="relative z-10 flex items-center justify-between w-full">
-          <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
-            <Logo size={28} className="transition-transform duration-300 group-hover:scale-110" />
-            <span className="text-2xl font-freckle tracking-wide text-ink-black">Silo</span>
+        <div className="flex w-full items-center justify-between">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <Logo size={28} />
+            <span className="font-freckle text-2xl tracking-wide text-paper-white">Silo</span>
           </Link>
 
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-parchment-shadow text-[11px] font-mono text-warm-stone shadow-harvest-sm">
-            <span className="size-1.5 rounded-full bg-harvest-flame animate-pulse" />
-            <span>Zero-Knowledge Gateway</span>
+          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-3 py-1 font-mono text-xs text-foreground">
+            <span className="size-1.5 rounded-full bg-laser-violet" aria-hidden="true" />
+            Private by default
           </div>
         </div>
 
-        {/* Middle Showcase Content with Auto Flex centering */}
-        <div className="relative z-10 w-full max-w-xl mx-auto flex-1 flex flex-col justify-center py-4">
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-6">
           <GSAPShowcase>{showcase}</GSAPShowcase>
         </div>
 
-        {/* Bottom Trust & Feature Ribbon */}
-        <div className="relative z-10 flex items-center justify-between pt-4 border-t border-parchment-shadow text-xs text-driftwood">
-          <div className="flex items-center gap-5">
-            <div className="flex items-center gap-1.5">
-              <VaultIcon size={14} className="text-harvest-flame" />
-              <span className="text-[11px]">Client-Side Keys</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheckGlowIcon size={14} className="text-harvest-flame" />
-              <span className="text-[11px]">AES-256-GCM</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <SilviSparkle size={14} />
-              <span className="text-[11px]">Silvi Guarded</span>
-            </div>
-          </div>
-          <span className="font-mono text-[10px] text-smoke tracking-widest uppercase">
-            Secured Node 01
-          </span>
-        </div>
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-sm text-silver-smoke">
+          <li className="flex items-center gap-2">
+            <VaultIcon size={16} className="text-[#c9b6ff]" />
+            Revocable links
+          </li>
+          <li className="flex items-center gap-2">
+            <ShieldCheckGlowIcon size={16} className="text-[#c9b6ff]" />
+            Direct uploads
+          </li>
+          <li className="flex items-center gap-2">
+            <SilviSparkle size={16} />
+            Silvi, your file assistant
+          </li>
+        </ul>
       </div>
 
-      {/* Right Column: Auth Form (5 cols on lg screens) */}
-      <div className="lg:col-span-5 flex items-center justify-center min-h-screen lg:min-h-0 overflow-y-auto px-6 py-10 sm:px-10 lg:px-12 relative z-10 bg-cream-canvas">
-        {/* Ambient background glow */}
-        <div className="absolute top-1/3 right-1/4 size-72 bg-marigold-glow/50 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="w-full max-w-[440px] relative z-10">
-          {/* Mobile Logo */}
-          <div className="mb-8 flex lg:hidden items-center justify-center gap-2.5">
-            <Link href="/" className="flex items-center gap-2.5 cursor-pointer">
+      {/* Right: frosted form card */}
+      <div className="ambient relative flex min-h-dvh items-center justify-center px-5 py-10 sm:px-10 lg:col-span-5 lg:px-12">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-8 flex justify-center lg:hidden">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
               <Logo size={32} />
-              <span className="text-3xl font-freckle tracking-wide text-ink-black">Silo</span>
+              <span className="font-freckle text-3xl tracking-wide text-paper-white">Silo</span>
             </Link>
           </div>
 
-          <div className="card-harvest rounded-[20px] p-6 sm:p-8 animate-fade-in-scale relative overflow-hidden">
-            <div className="absolute -top-24 -left-24 size-48 bg-marigold-glow/40 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10">
-              {children}
-            </div>
-          </div>
+          {/* Transform-only entrance: the form is readable on first paint */}
+          <div className="glass-strong animate-rise-in rounded-2xl p-6 sm:p-8">{children}</div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
-
-

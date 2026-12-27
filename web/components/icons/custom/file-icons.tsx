@@ -20,8 +20,8 @@ export function VaultFilePdfIcon({ size = 24, className, ...props }: BaseIconPro
     >
       <path d="M 14 2 H 6 C 4.9 2 4 2.9 4 4 V 20 C 4 21.1 4.9 22 6 22 H 18 C 19.1 22 20 21.1 20 20 V 8 Z" stroke="currentColor" strokeWidth="1.75" />
       <path d="M 14 2 V 8 H 20" stroke="currentColor" strokeWidth="1.75" />
-      <rect x="7" y="13" width="10" height="5" rx="1" fill="#fa5d00" fillOpacity="0.2" stroke="#fa5d00" strokeWidth="1" />
-      <text x="12" y="16.5" textAnchor="middle" fill="#fa5d00" fontSize="3.5" fontWeight="bold" fontFamily="monospace">PDF</text>
+      <rect x="7" y="13" width="10" height="5" rx="1" fill="#a381ff" fillOpacity="0.2" stroke="#a381ff" strokeWidth="1" />
+      <text x="12" y="16.5" textAnchor="middle" fill="#a381ff" fontSize="3.5" fontWeight="bold" fontFamily="monospace">PDF</text>
     </svg>
   );
 }
@@ -68,8 +68,8 @@ export function VaultFileCodeIcon({ size = 24, className, ...props }: BaseIconPr
     >
       <path d="M 14 2 H 6 C 4.9 2 4 2.9 4 4 V 20 C 4 21.1 4.9 22 6 22 H 18 C 19.1 22 20 21.1 20 20 V 8 Z" stroke="currentColor" strokeWidth="1.75" />
       <path d="M 14 2 V 8 H 20" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M 9.5 13 L 7.5 15 L 9.5 17" stroke="#fa5d00" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M 14.5 13 L 16.5 15 L 14.5 17" stroke="#fa5d00" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 9.5 13 L 7.5 15 L 9.5 17" stroke="#a381ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 14.5 13 L 16.5 15 L 14.5 17" stroke="#a381ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -93,7 +93,7 @@ export function VaultFileZipIcon({ size = 24, className, ...props }: BaseIconPro
       <path d="M 14 2 H 6 C 4.9 2 4 2.9 4 4 V 20 C 4 21.1 4.9 22 6 22 H 18 C 19.1 22 20 21.1 20 20 V 8 Z" stroke="currentColor" strokeWidth="1.75" />
       <path d="M 14 2 V 8 H 20" stroke="currentColor" strokeWidth="1.75" />
       <path d="M 10 7 H 12 M 10 9 H 12 M 10 11 H 12 M 10 13 H 12" stroke="currentColor" strokeWidth="1.5" />
-      <rect x="9.5" y="15" width="3" height="4" rx="0.5" fill="#fa5d00" stroke="#fa5d00" strokeWidth="1" />
+      <rect x="9.5" y="15" width="3" height="4" rx="0.5" fill="#a381ff" stroke="#a381ff" strokeWidth="1" />
     </svg>
   );
 }

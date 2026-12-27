@@ -11,7 +11,7 @@ export function HeroSection() {
   return (
     <section className="relative overflow-hidden pt-20 pb-16 px-6 text-center">
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_-10%,rgba(185,151,255,0.10),rgba(185,151,255,0.08),transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_-10%,rgba(250,93,0,0.10),rgba(250,93,0,0.08),transparent)]"
         aria-hidden="true"
       />
       <div className="mesh-orb mesh-orb-1 pointer-events-none -z-10" aria-hidden="true" />

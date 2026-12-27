@@ -1,116 +1,109 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { Lock } from "lucide-react";
 
-const stats = [
-    {
-        index: "001",
-        value: "100%",
-        label: "PRIVATE BY DEFAULT, UNTIL YOU SHARE",
-        barHeights: [40, 60, 30, 80],
-        litCount: 4,
-    },
-    {
-        index: "002",
-        value: "5 GB",
-        label: "FREE ENCRYPTED STORAGE, NO CARD REQUIRED",
-        barHeights: [30, 50, 80, 40],
-        litCount: 4,
-    },
-    {
-        index: "003",
-        value: "1-click",
-        label: "TO REVOKE A SHARED FILE'S ACCESS",
-        barHeights: [20, 40, 60, 90],
-        litCount: 4,
-    },
-    {
-        index: "004",
-        value: "0",
-        label: "UNENCRYPTED DATA EXPOSURE RISK",
-        barHeights: [30, 50, 70, 100],
-        litCount: 4,
-    },
+// Only claims the code backs up: private-by-default files, 5 GB free,
+// revocable share links, presigned direct uploads (never buffered on our servers).
+const facts = [
+    { index: "02", value: "5 GB", label: "Free storage to start, no card required." },
+    { index: "03", value: "1 click", label: "Turns a share link off for everyone who has it." },
+    { index: "04", value: "Direct", label: "Uploads travel from your browser straight to storage, never through our servers." },
 ];
 
-// ponytail: accent is always harvest-flame (single-accent system) — no per-stat color needed
-function MiniBarChart({ heights, litCount }: { heights: number[]; litCount: number }) {
-    return (
-        <div className="flex items-end gap-[3px] h-5">
-            {heights.map((h: number, i: number) => (
-                <div
-                    key={i}
-                    className={"w-[3px] rounded-full transition-all duration-500 " + (i < litCount ? "bg-harvest-flame" : "bg-bone")}
-                    style={{ height: h + "%" }}
-                />
-            ))}
-        </div>
-    );
-}
+const EASE = [0.23, 1, 0.32, 1] as const;
 
+// Contrast (WCAG), worst case = .glass over the brightest .ambient spot (~#322c32):
+// #fff 13.6, #e5e7e6 10.9, #bbbbbb 7.1, #9a9a9a 4.8, #c9b6ff on badge tint 6.3.
 export default function LandingMetrics({ className }: { className?: string }) {
+    // Reduced motion: same hidden start (keeps SSR markup stable), but it snaps
+    // to visible with no movement or blur. amount 0 so the observer always fires.
+    const reduce = useReducedMotion();
+    const t = (delay = 0, duration = 0.5) =>
+        reduce ? { duration: 0 } : { duration, delay, ease: EASE };
+    const inView = { once: true, amount: 0 } as const;
+
     return (
-        <section className={"w-full bg-cream-canvas py-24 font-sans border-t border-parchment-shadow " + (className || "")}>
-            {/* Header Area */}
-            <div className="max-w-7xl mx-auto px-6 md:px-12 mb-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.6 }}
-                >
-                    <span className="text-xs font-semibold text-harvest-flame tracking-wider uppercase flex items-center gap-2 mb-2">
-                        <span className="size-1.5 rounded-full bg-harvest-flame" />
-                        System Guarantees
-                    </span>
-                    <h2 className="text-4xl md:text-5xl font-bold text-ink-black leading-tight tracking-tight">
-                        What you <br />
-                        <span className="text-harvest-flame">actually get.</span>
-                    </h2>
-                </motion.div>
-                <motion.p
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.6, delay: 0.1 }}
-                    className="text-sm md:text-base text-warm-stone max-w-sm md:text-right leading-relaxed"
-                >
-                    Four verifiable cryptographic principles active in Silo today — no compromises, no hidden telemetry.
-                </motion.p>
-            </div>
+        <section
+            aria-labelledby="facts-heading"
+            className={"relative isolate w-full overflow-hidden bg-[#1e1e1e] py-20 md:py-28 font-sans border-t border-white/[0.08] " + (className || "")}
+        >
+            <div aria-hidden="true" className="ambient pointer-events-none absolute inset-0 -z-10" />
 
-            {/* Metrics Panel */}
             <div className="max-w-7xl mx-auto px-6 md:px-12">
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.1 }}
-                    transition={{ duration: 0.7 }}
-                    className="bg-white border border-parchment-shadow w-full rounded-[20px] shadow-harvest-lg overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-parchment-shadow"
-                >
-                    {stats.map((stat) => (
-                        <div
-                            key={stat.index}
-                            className="p-8 md:p-10 flex flex-col justify-between min-h-[220px] hover:bg-cream-canvas transition-colors group"
-                        >
-                            <div className="flex items-center justify-between mb-8">
-                                <span className="text-xs font-mono font-medium text-driftwood tracking-widest">
-                                    {stat.index}
-                                </span>
-                                <MiniBarChart heights={stat.barHeights} litCount={stat.litCount} />
-                            </div>
+                <div className="mb-10 md:mb-14 grid md:grid-cols-[1fr_auto] gap-5 md:gap-12 md:items-end">
+                    <motion.h2
+                        id="facts-heading"
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={inView}
+                        transition={t()}
+                        className="reveal font-sans font-bold text-[40px] md:text-[56px] leading-[1] tracking-[-0.03em] text-white"
+                    >
+                        What you get on day one
+                    </motion.h2>
+                    <p className="text-[16px] leading-[1.55] text-[#bbbbbb] max-w-sm">
+                        No setup and no plan to pick. All four hold from your first upload.
+                    </p>
+                </div>
 
-                            <div>
-                                <div className="text-4xl md:text-5xl font-bold text-ink-black mb-3 tracking-tight">
-                                    {stat.value}
-                                </div>
-                                <div className="text-[11px] font-semibold text-driftwood tracking-wider leading-relaxed uppercase">
-                                    {stat.label}
-                                </div>
-                            </div>
+                <div className="grid lg:grid-cols-12 gap-3 md:gap-4">
+                    {/* The statement fact: the product's whole promise, set large. */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={inView}
+                        transition={t(0.04, 0.6)}
+                        className="reveal glass rounded-[16px] lg:col-span-7 p-7 md:p-10 flex flex-col justify-between gap-12 min-h-[300px] md:min-h-[400px]"
+                    >
+                        <div className="flex items-center justify-between gap-4">
+                            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#9a9a9a]">01 / Default</span>
+                            <span className="badge-harvest inline-flex items-center gap-1.5 px-3 py-1 text-[13px]">
+                                <Lock aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
+                                Only you
+                            </span>
                         </div>
-                    ))}
-                </motion.div>
+                        <div>
+                            {/* Signature verb: the word frosts in, then sharpens. */}
+                            <motion.p
+                                initial={{ opacity: 0, filter: "blur(10px)" }}
+                                whileInView={{ opacity: 1, filter: "blur(0px)" }}
+                                viewport={inView}
+                                transition={t(0.12, 0.7)}
+                                className="reveal font-bold text-white text-[72px] sm:text-[96px] lg:text-[128px] leading-[0.9] tracking-[-0.04em]"
+                            >
+                                Private
+                            </motion.p>
+                            <p className="mt-5 max-w-[36ch] text-[17px] md:text-[18px] leading-[1.5] text-[#e5e7e6]">
+                                Every upload starts visible only to you. Sharing is a choice you make one file at a time.
+                            </p>
+                        </div>
+                    </motion.div>
+
+                    {/* Three supporting facts on one frosted panel, split by hairlines. */}
+                    <motion.ul
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={inView}
+                        transition={t(0.1, 0.6)}
+                        className="reveal glass rounded-[16px] lg:col-span-5 grid auto-rows-fr divide-y divide-white/10"
+                    >
+                        {facts.map((fact) => (
+                            <li
+                                key={fact.value}
+                                className="p-7 md:px-8 grid sm:grid-cols-[9rem_1fr] gap-x-6 gap-y-3 sm:items-end content-center"
+                            >
+                                <div className="flex flex-col gap-2">
+                                    <span className="font-mono text-[12px] text-[#9a9a9a]">{fact.index}</span>
+                                    <span className="font-bold text-white text-[40px] md:text-[44px] leading-none tracking-[-0.03em] whitespace-nowrap">
+                                        {fact.value}
+                                    </span>
+                                </div>
+                                <p className="text-[16px] leading-[1.5] text-[#bbbbbb] max-w-[30ch]">{fact.label}</p>
+                            </li>
+                        ))}
+                    </motion.ul>
+                </div>
             </div>
         </section>
     );

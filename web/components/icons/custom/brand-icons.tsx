@@ -42,7 +42,7 @@ export function CyberUploadIcon({ size = 24, className, ...props }: BaseIconProp
       {...props}
     >
       <path d="M 4 17 V 19 C 4 20.1 4.9 21 6 21 H 18 C 19.1 21 20 20.1 20 19 V 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M 12 3 L 6 9 M 12 3 L 18 9 M 12 3 V 15" stroke="#fa5d00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 12 3 L 6 9 M 12 3 L 18 9 M 12 3 V 15" stroke="#a381ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -64,7 +64,7 @@ export function TerminalPromptIcon({ size = 24, className, ...props }: BaseIconP
       {...props}
     >
       <rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M 6 9 L 10 12 L 6 15" stroke="#fa5d00" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 6 9 L 10 12 L 6 15" stroke="#a381ff" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
       <line x1="12" y1="15" x2="16" y2="15" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );

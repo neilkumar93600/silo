@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ShowcaseForgotPassword } from "@/components/auth/ShowcaseForgotPassword";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowRight, ArrowLeft } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a381ff]";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -28,35 +29,36 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout showcase={<ShowcaseForgotPassword />}>
-      <div className="flex flex-col space-y-6">
-        <div className="animate-fade-in-up">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b997ff]/15 border border-[#b997ff]/30 text-[10px] font-mono text-[#b997ff] mb-2.5">
-            <KeyRound className="size-3 text-[#00f575]" />
-            <span>Key Recovery Protocol</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#f1f0ec] mb-2">
-            Reset{" "}
-            <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-              Password
-            </span>
+      <div className="flex flex-col gap-8">
+        <div>
+          <p className="badge-harvest inline-flex px-3 py-1 text-[13px]">Step 1 of 2</p>
+          <h1 className="mt-4 text-[2rem] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[2.5rem]">
+            {sent ? "Check your inbox" : "Forgot your password?"}
           </h1>
-          <p className="text-xs sm:text-sm text-[#d0c9c4] leading-relaxed">
-            {sent
-              ? "Check your inbox — if that email is registered, a cryptographic reset link is on its way."
-              : "Enter your verified email to receive a secure password recovery link."}
+          {/* Same node in both states, so the change is announced */}
+          <p aria-live="polite" className="mt-3 text-base leading-[1.55] text-[#bbbbbb]">
+            {sent ? (
+              <>
+                If <span className="text-[#e5e7e6] wrap-anywhere">{email}</span> has a Silo account, a reset
+                link is on its way. It works once and expires in 1 hour.
+              </>
+            ) : (
+              "Enter the email you use for Silo and we’ll send you a link to set a new password."
+            )}
           </p>
         </div>
 
         {!sent ? (
-          <form className="space-y-4 animate-fade-in-up stagger-1" onSubmit={handleSubmit}>
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
-                Registered Email
+          <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="registered-email" className="mb-2 block text-sm font-medium text-[#bbbbbb]">
+                Email
               </label>
               <Input
+                id="registered-email"
                 type="email"
-                placeholder="alex@company.com"
-                className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-12 rounded-xl px-4 transition-all duration-200"
+                placeholder="you@example.com"
+                className="input-harvest h-12 px-5 text-base placeholder:text-[#9a9a9a] md:text-base"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -64,37 +66,37 @@ export default function ForgotPasswordPage() {
               />
             </div>
 
-            <Button
+            <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl font-bold mt-2 bg-[#00f575] hover:bg-[#00f575]/90 text-black shadow-[0_0_20px_rgba(0,245,117,0.35)] transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+              className={`btn-primary-harvest inline-flex h-12 w-full items-center justify-center gap-2 px-6 text-base disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
             >
-              {loading ? "Sending Recovery Link…" : "Send Reset Link"}
-              {!loading && <ArrowRight className="w-4 h-4 ml-1.5" />}
-            </Button>
+              {loading ? "Sending link…" : "Send reset link"}
+              {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
+            </button>
           </form>
         ) : (
-          <div className="animate-fade-in-up stagger-1">
-            <div className="rounded-2xl border border-[#00f575]/30 bg-[#00f575]/10 px-5 py-4">
-              <p className="text-sm text-[#00f575] font-semibold">Recovery link dispatched</p>
-              <p className="text-xs text-[#d0c9c4] mt-1 leading-relaxed">
-                Check your inbox and spam folders. The link remains valid for 30 minutes.
-              </p>
-            </div>
-          </div>
+          <p className="text-sm leading-[1.5] text-[#bbbbbb]">
+            Nothing after a few minutes? Check your spam folder, or{" "}
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              className={`rounded-sm font-semibold text-[#c9b6ff] underline decoration-[#c9b6ff]/40 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-[#c9b6ff] ${FOCUS}`}
+            >
+              try another email
+            </button>
+            .
+          </p>
         )}
 
-        <p className="text-center animate-fade-in-up stagger-2">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#a5a2a5] hover:text-[#00f575] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to sign in
-          </Link>
-        </p>
+        <Link
+          href="/login"
+          className={`inline-flex min-h-11 items-center gap-1.5 self-center rounded-full px-3 text-sm text-[#bbbbbb] transition-colors hover:text-white ${FOCUS}`}
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Back to sign in
+        </Link>
       </div>
     </AuthLayout>
   );
 }
-

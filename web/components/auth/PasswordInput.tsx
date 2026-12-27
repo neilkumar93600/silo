@@ -13,14 +13,15 @@ export function PasswordInput({
 
   return (
     <div className="relative">
-      <Input type={visible ? "text" : "password"} className={cn("pr-11", className)} {...props} />
+      {/* pr-14 goes last so a caller's px-* cannot pull text under the toggle */}
+      <Input type={visible ? "text" : "password"} className={cn(className, "pr-14")} {...props} />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-silver-smoke transition-colors duration-150 hover:bg-white/8 hover:text-paper-white focus-visible:outline-2 focus-visible:outline-offset-0"
         aria-label={visible ? "Hide password" : "Show password"}
       >
-        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
       </button>
     </div>
   );

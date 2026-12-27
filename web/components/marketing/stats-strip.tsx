@@ -22,17 +22,17 @@ const stats = [
   {
     stat: <PercentCounter value={100} />,
     label: "Private by default — every file, until you decide otherwise",
-    tint: "bg-[#b997ff]/[0.04]",
+    tint: "bg-marigold-glow/[0.04]",
   },
   {
     stat: "5 GB",
     label: "Free storage to start, no card required",
-    tint: "bg-[#b997ff]/[0.06]",
+    tint: "bg-marigold-glow/[0.06]",
   },
   {
     stat: "1-click",
     label: "Revoke a shared file's access, anytime",
-    tint: "bg-[#6b13f5]/[0.05]",
+    tint: "bg-[#c2410c]/[0.05]",
   },
 ]
 

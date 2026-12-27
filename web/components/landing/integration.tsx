@@ -1,130 +1,102 @@
 "use client";
 
-import { motion } from "motion/react";
-import {
-    FolderTree,
-    Star,
-    Trash2,
-    Share2,
-    Bell,
-    Search,
-    Sparkles,
-    Lock,
-    ArrowRight,
-    type LucideIcon
-} from "lucide-react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { Star, Clock, Users, Trash2, Search, Bell, ArrowRight, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface Capability {
-    name: string;
-    description: string;
-    icon: LucideIcon;
-    color: string;
-}
-
-const capabilities: Capability[] = [
+// Every line here maps to something shipped in the dashboard/API today.
+// Folders, uploads, sharing and Silvi are covered by other landing sections.
+const tools: { name: string; description: string; icon: LucideIcon }[] = [
     {
-        name: "Nested Folders",
-        description: "Nest directories as deep as required and move assets with intuitive drag-and-drop.",
-        icon: FolderTree,
-        color: "text-[#b997ff] bg-[#b997ff]/10 border-[#b997ff]/30",
-    },
-    {
-        name: "Starred Priority",
-        description: "Pin critical files and active project repositories right at the top of your dashboard.",
+        name: "Starred",
+        description: "Star any file or folder to pin it to the Starred page.",
         icon: Star,
-        color: "text-[#00f575] bg-[#00f575]/10 border-[#00f575]/30",
     },
     {
-        name: "Encrypted Trash",
-        description: "Deleted items land here safely first — restore anytime before permanent purge.",
+        name: "Recent",
+        description: "Your latest uploads, newest first, whichever folder they went into.",
+        icon: Clock,
+    },
+    {
+        name: "Shared with me",
+        description: "Every file people have shared with you, with the name of who sent it.",
+        icon: Users,
+    },
+    {
+        name: "Trash with restore",
+        description: "Deleted files and folders wait in Trash until you restore them or empty it yourself.",
         icon: Trash2,
-        color: "text-[#ff5632] bg-[#ff5632]/10 border-[#ff5632]/30",
     },
     {
-        name: "Shared With Me",
-        description: "Live overview of every file and folder teammates have cryptographically shared with you.",
-        icon: Share2,
-        color: "text-[#ff9efa] bg-[#ff9efa]/10 border-[#ff9efa]/30",
-    },
-    {
-        name: "Real-time Signals",
-        description: "Receive instant notifications the moment access permissions are granted or modified.",
-        icon: Bell,
-        color: "text-[#00f575] bg-[#00f575]/10 border-[#00f575]/20",
-    },
-    {
-        name: "Instant Search",
-        description: "Query across filenames, extensions, and metadata with sub-millisecond client indexing.",
+        name: "Search by name",
+        description: "Type a name to filter the list you are on: My Drive, a folder, Recent, Starred or Shared.",
         icon: Search,
-        color: "text-[#b997ff] bg-[#b997ff]/10 border-[#b997ff]/20",
     },
     {
-        name: "Silvi AI Co-Pilot",
-        description: "Natural language file operations that always ask for approval before sensitive steps.",
-        icon: Sparkles,
-        color: "text-[#ff9efa] bg-[#ff9efa]/10 border-[#ff9efa]/30",
-    },
-    {
-        name: "Private by Default",
-        description: "Every byte uploaded remains 100% private to you until you explicitly choose to share.",
-        icon: Lock,
-        color: "text-[#00f575] bg-[#00f575]/10 border-[#00f575]/30",
+        name: "Share alerts",
+        description: "When someone shares a file with you, it appears in your notifications. You can switch that off in settings.",
+        icon: Bell,
     },
 ];
 
+// Non-uniform stagger (emil): reads as a cascade, not a metronome.
+const delays = [0, 0.05, 0.09, 0.15, 0.19, 0.25];
+
 export default function LandingHighlights({ className }: { className?: string }) {
+    const reduceMotion = useReducedMotion();
+
     return (
-        <section className={"bg-[#1c1624] py-28 px-6 md:px-12 font-sans border-t border-white/[0.06] " + (className || "")}>
-            <div className="max-w-7xl mx-auto">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16">
-                    <div className="w-full md:w-[60%]">
-                        <span className="text-xs font-semibold text-[#b997ff] tracking-wider uppercase flex items-center gap-2 mb-3">
-                            <span className="size-1.5 rounded-full bg-[#00f575]" />
-                            Comprehensive Vault Tools
+        <section
+            aria-labelledby="highlights-heading"
+            className={cn("relative isolate bg-[#141414] border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28", className)}
+        >
+            <div aria-hidden className="ambient pointer-events-none absolute inset-0 -z-10" />
+
+            <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-12 lg:gap-16">
+                <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+                    <p className="font-mono text-sm text-[#9a9a9a]">_ the everyday parts</p>
+                    <h2
+                        id="highlights-heading"
+                        className="mt-4 text-[40px] md:text-[50px] font-bold leading-[1.05] tracking-[-0.03em] text-white"
+                    >
+                        Everything else a drive should do.
+                    </h2>
+                    <p className="mt-5 max-w-[46ch] text-lg leading-[1.5] text-[#bbbbbb]">
+                        It all runs in your browser. Nothing to install, no sync client to keep running.
+                    </p>
+                    <Link
+                        href="/signup"
+                        className="group mt-8 inline-flex min-h-11 items-center gap-2 rounded-sm text-base text-[#a381ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a381ff]"
+                    >
+                        <span className="relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 after:ease-[var(--ease-out)] group-focus-visible:after:scale-x-100 [@media(pointer:fine)]:group-hover:after:scale-x-100">
+                            Create a free account
                         </span>
-                        <h2 className="text-[#f1f0ec] font-bold text-4xl md:text-5xl leading-tight tracking-tight">
-                            Everything Your Files Need, <br />
-                            <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-                                Built Into One Engine.
-                            </span>
-                        </h2>
-                        <p className="text-[#d0c9c4] text-base leading-relaxed max-w-xl mt-4">
-                            No fragmented plugins or external sync services. Hierarchical folders, zero-knowledge permissions, sub-millisecond search, and intelligent guardian workflows.
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <a href="/signup" className="flex items-center gap-2 bg-[#00f575] text-black rounded-full px-7 py-3.5 text-sm font-semibold hover:bg-[#00f575]/90 transition-all shadow-[0_0_24px_rgba(0,245,117,0.35)] hover:scale-105 active:scale-95 cursor-pointer">
-                            <span>Get started for free</span>
-                            <ArrowRight className="w-4 h-4" />
-                        </a>
-                    </div>
+                        <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-out)] [@media(pointer:fine)]:group-hover:translate-x-1" />
+                    </Link>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {capabilities.map((item, index) => (
-                        <motion.div
-                            key={item.name}
-                            initial={{ opacity: 0, y: 20 }}
+                <ul className="glass divide-y divide-white/[0.08] rounded-[16px] lg:col-span-7">
+                    {tools.map((tool, i) => (
+                        <motion.li
+                            key={tool.name}
+                            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.1 }}
-                            transition={{ duration: 0.4, delay: index * 0.04 }}
-                            className="bg-[#2d2734]/70 border border-parchment-shadow hover:border-parchment-shadow rounded-2xl p-7 flex flex-col hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-all duration-300 group backdrop-blur-md cursor-pointer"
+                            viewport={{ once: true, amount: 0 }}
+                            transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1], delay: delays[i] }}
+                            className="flex gap-5 p-6 md:p-7"
                         >
-                            <div className={"size-12 rounded-xl flex items-center justify-center mb-6 border transition-transform duration-300 group-hover:scale-110 " + item.color}>
-                                <item.icon className="size-5" strokeWidth={2} />
+                            <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[rgba(163,129,255,0.3)] bg-[rgba(163,129,255,0.12)] text-[#c9b6ff]">
+                                <tool.icon className="size-[18px]" strokeWidth={2} />
+                            </span>
+                            <div>
+                                <h3 className="text-lg font-semibold leading-snug text-[#e5e7e6]">{tool.name}</h3>
+                                <p className="mt-1.5 max-w-[52ch] text-base leading-[1.55] text-[#bbbbbb]">{tool.description}</p>
                             </div>
-                            <h3 className="text-[#f1f0ec] font-semibold text-lg mb-2 group-hover:text-white transition-colors">
-                                {item.name}
-                            </h3>
-                            <p className="text-[#d0c9c4] text-xs leading-relaxed">
-                                {item.description}
-                            </p>
-                        </motion.div>
+                        </motion.li>
                     ))}
-                </div>
+                </ul>
             </div>
         </section>
     );
 }
-

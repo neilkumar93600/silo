@@ -44,16 +44,16 @@ const themes = {
     cardLineFill: "#D4D4D4",
     cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
   },
-  // Doppler theme (web/DESIGN.md) — Lavender Spark back, Bone White cards.
+  // Silo theme (DESIGN.md): #a381ff back, bone #e5e7e6 cards.
   brand: {
-    backFill: "#b997ff",
+    backFill: "#a381ff",
     backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0",
     backInsetShadow: "inset 0 0 6px 2px rgba(255,255,255,0.35)",
     flapFill: "#9b6ef0",
     flapFillOpacity: 0.45,
-    flapStroke: "#d7c2ff",
+    flapStroke: "#c9b6ff",
     flapInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0",
-    cardFill: "#f1f0ec",
+    cardFill: "#e5e7e6",
     cardStroke: "#d0c9c4",
     cardLineFill: "#a5a2a5",
     cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",

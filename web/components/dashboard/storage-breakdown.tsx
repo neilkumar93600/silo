@@ -84,7 +84,7 @@ const CATEGORIES: FileCategory[] = [
   },
 ]
 
-function categoriseFile(file: FileRecord): string {
+export function categoriseFile(file: FileRecord): string {
   for (const cat of CATEGORIES) {
     if (cat.label === "Other") continue
     const matchMime = cat.mimePatterns.some((p) => p.test(file.mimeType))

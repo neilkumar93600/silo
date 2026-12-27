@@ -61,7 +61,7 @@ export function FolderGrid({ folders, onRename, onTrash, onToggleStar, onDropFil
   if (folders.length === 0) return null
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] sm:gap-4">
       {folders.map((folder, index) => {
         const isDragOver = dragOverFolderId === folder.id
 
@@ -91,8 +91,8 @@ export function FolderGrid({ folders, onRename, onTrash, onToggleStar, onDropFil
               }
             }}
             className={cn(
-              "group/card relative flex flex-col items-center gap-2 rounded-2xl p-4 text-center transition-colors duration-200 hover:bg-muted/60",
-              isDragOver && "bg-accent ring-2 ring-primary/60"
+              "group/card relative rounded-lg border border-lavender-mist bg-eclipse-black transition-colors duration-200 hover:border-laser-violet",
+              isDragOver && "border-laser-violet bg-accent ring-2 ring-primary/60"
             )}
           >
             <DropdownMenu>
@@ -101,7 +101,8 @@ export function FolderGrid({ folders, onRename, onTrash, onToggleStar, onDropFil
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="absolute right-2 top-2 shrink-0 text-muted-foreground opacity-0 group-hover/card:opacity-100 data-[popup-open]:opacity-100 hover:text-foreground"
+                    aria-label={`Actions for ${folder.name}`}
+                    className="absolute right-2 top-2.5 z-10 shrink-0 text-muted-foreground opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100 hover:text-foreground"
                   >
                     <MoreHorizontalIcon />
                   </Button>
@@ -123,19 +124,25 @@ export function FolderGrid({ folders, onRename, onTrash, onToggleStar, onDropFil
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link href={`/dashboard/folder/${folder.id}`} className="flex flex-col items-center gap-2">
-              <div className="relative h-[122px] w-36">
-                <FolderComponent color="brand" size="xs" empty={folder.itemCount === 0} openOnClick={false} />
-                {folder.starred && (
-                  <StarIcon className="absolute -right-1 -top-1 size-4 fill-primary text-primary drop-shadow z-10" />
-                )}
+            <Link
+              href={`/dashboard/folder/${folder.id}`}
+              className="flex flex-col gap-5 rounded-lg p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 pr-7">
+                  <span title={folder.name} className="truncate text-sm font-semibold text-foreground">
+                    {folder.name}
+                  </span>
+                  {folder.starred && <StarIcon aria-label="Starred" className="size-3.5 shrink-0 fill-primary text-primary" />}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  Created {formatRelativeTime(folder.createdAt)}
+                </span>
+              </span>
+              {/* scaled so the open flap stays inside the card on hover */}
+              <div className="h-[98px]">
+                <FolderComponent color="brand" size="xs" className="scale-80" empty={folder.itemCount === 0} openOnClick={false} />
               </div>
-              <span className="line-clamp-1 max-w-full text-sm font-semibold text-foreground group-hover/card:text-primary transition-colors">
-                {folder.name}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                Created {formatRelativeTime(folder.createdAt)}
-              </span>
             </Link>
           </motion.div>
         )

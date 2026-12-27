@@ -32,7 +32,7 @@ export function PublicFooter() {
               <span className="font-freckle text-[22px] tracking-wide">Silo</span>
             </Link>
             <p className="mt-3 max-w-sm text-[14px] leading-[1.5] text-ash-wisp">
-              Dark-first zero-knowledge file storage. Keep what&apos;s yours, share what you choose.
+              Private file storage. Keep what&apos;s yours, share what you choose.
             </p>
           </div>
           {columns.map((col) => (
@@ -66,7 +66,7 @@ export function PublicFooter() {
           <div className="flex items-center gap-4 text-[12px] text-ash-wisp">
             <span>Void Plum Edition</span>
             <span>•</span>
-            <span className="text-laser-violet">Encrypted</span>
+            <span className="text-laser-violet">Private</span>
           </div>
         </div>
       </div>

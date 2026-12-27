@@ -1,6 +1,3 @@
-"use client"
-
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Logo } from "@/components/shared/logo"
 import { PillButton } from "./pill-button"
@@ -8,60 +5,76 @@ import { cn } from "@/lib/utils"
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Features", href: "#features" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
 ]
 
+// #e5e7e6 on .glass-strong stays 5.9:1 even over pure white, so nav text never drops to #bbbbbb here.
+const linkClass =
+  "flex min-h-11 items-center rounded-full px-4 text-[14px] font-semibold text-[#e5e7e6] outline-offset-2 transition-colors duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#a381ff]"
+
 export function PublicHeader() {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 transition-colors duration-300",
-        scrolled
-          ? "border-b border-lavender-mist bg-cream-canvas/90 backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2 text-[18px] font-semibold tracking-[-0.025em] text-ink-black">
-          <Logo className="h-5 w-auto shrink-0 text-ink-black" />
-          <span className="font-freckle text-[21px] tracking-wide">Silo</span>
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="glass-strong mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full pr-1.5 pl-4 sm:pl-5">
+        <Link
+          href="/"
+          className="group flex min-h-11 items-center gap-2 rounded-full pr-2 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#a381ff]"
+        >
+          <Logo className="h-5 w-auto shrink-0 transition-transform duration-300 ease-(--ease-out) pointer-fine:group-hover:-rotate-12" />
+          <span className="font-freckle text-[21px] tracking-wide transition-colors duration-200 group-hover:text-[#c9b6ff]">Silo</span>
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-1 rounded-full border border-lavender-mist bg-eclipse-black/60 p-1 backdrop-blur-sm">
-          {navLinks.map((link) => (
-            <li key={link.label}>
-              <Link
-                href={link.href}
-                className="block rounded-full px-4 py-1.5 text-[14px] font-medium text-ink-black/75 transition-colors hover:bg-eclipse-black hover:text-ink-black"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {navLinks.map((link) => (
+              <li key={link.label}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/login"
-            className="hidden sm:block text-[14px] font-normal text-silver-smoke transition-colors hover:text-laser-violet"
-          >
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Link href="/login" className={cn(linkClass, "hidden sm:flex")}>
             Sign in
           </Link>
-          <PillButton href="/signup" variant="filled" className="px-4 py-1.5 text-[14px]">
+          <PillButton href="/signup" className="px-5 text-[14px]">
             Get started
           </PillButton>
-        </nav>
+          {/* Phone menu: native disclosure, no JS state */}
+          <details className="group relative lg:hidden">
+            <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-[#e5e7e6] outline-offset-2 transition-colors duration-200 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-[#a381ff] group-open:bg-white/12 [&::-webkit-details-marker]:hidden">
+              <span className="sr-only">Menu</span>
+              <span aria-hidden="true" className="flex flex-col gap-[5px]">
+                <span className="block h-px w-4 bg-current transition-transform duration-200 ease-(--ease-out) group-open:translate-y-[3px] group-open:rotate-45" />
+                <span className="block h-px w-4 bg-current transition-transform duration-200 ease-(--ease-out) group-open:-translate-y-[3px] group-open:-rotate-45" />
+              </span>
+            </summary>
+            {/* Near-opaque, not glass: the header's backdrop-filter makes it a backdrop root,
+                so a nested blur here could not see the page beneath. */}
+            <nav
+              aria-label="Menu"
+              className="absolute top-[52px] right-0 w-60 origin-top-right animate-in rounded-[16px] border border-white/10 bg-[#1b1b1b]/[0.97] p-2 duration-200 ease-(--ease-out) fade-in-0 zoom-in-95"
+            >
+              <ul>
+                {[...navLinks, { label: "Sign in", href: "/login" }].map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="flex min-h-11 items-center rounded-[12px] px-3 text-[16px] text-[#e5e7e6] outline-offset-[-2px] transition-colors duration-150 hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-[#a381ff]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   )
