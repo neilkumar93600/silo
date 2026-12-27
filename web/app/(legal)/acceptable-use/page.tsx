@@ -1,3 +1,11 @@
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Acceptable use policy",
+  description: "What you can and cannot store or share on Silo, and what happens to accounts that break the rules.",
+  alternates: { canonical: "/acceptable-use" },
+}
+
 export default function AcceptableUsePage() {
   return (
     <>

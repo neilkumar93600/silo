@@ -24,9 +24,9 @@ export function SilviSparkle({
     >
       <defs>
         <linearGradient id="sparkle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fa5d00" />
-          <stop offset="50%" stopColor="#fee3b5" />
-          <stop offset="100%" stopColor="#fa5d00" />
+          <stop offset="0%" stopColor="#a381ff" />
+          <stop offset="50%" stopColor="#c9b6ff" />
+          <stop offset="100%" stopColor="#a381ff" />
         </linearGradient>
       </defs>
       <path

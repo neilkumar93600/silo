@@ -1,3 +1,11 @@
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Terms of service",
+  description: "The terms for using Silo to store and share files.",
+  alternates: { canonical: "/terms" },
+}
+
 export default function TermsPage() {
   return (
     <>

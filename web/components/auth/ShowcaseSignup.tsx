@@ -1,176 +1,98 @@
 "use client";
 
-import { useEffect } from "react";
-import { useAnimate, stagger } from "motion/react";
-import { Zap, Shield, Share2, Lock, Bell, CheckCircle2 } from "lucide-react";
+import { Upload, EyeOff, Link2Off, Bell } from "lucide-react";
 import { SilviOrb } from "@/components/assistant/silvi-orb";
 
 const FEATURES = [
   {
-    icon: Zap,
-    title: "Direct S3 Acceleration",
-    desc: "Presigned direct cloud transfers with zero server bottlenecks.",
-    tag: "10 Gbps",
-    color: "text-harvest-flame bg-marigold-glow border-harvest-flame/25",
+    icon: Upload,
+    title: "Uploads skip our server",
+    desc: "Files go straight to storage from your browser.",
   },
   {
-    icon: Shield,
-    title: "Zero-Knowledge Cipher",
-    desc: "AES-256-GCM encrypted at rest with client-derived private keys.",
-    tag: "AES-256",
-    color: "text-ink-black bg-parchment-shadow/40 border-parchment-shadow",
+    icon: EyeOff,
+    title: "Only you can open it",
+    desc: "Nothing is visible to anyone until you share it.",
   },
   {
-    icon: Share2,
-    title: "Instant Revocable Sharing",
-    desc: "Generate timed grant links or revoke file access with 1-click.",
-    tag: "Instant",
-    color: "text-harvest-flame bg-marigold-glow border-harvest-flame/25",
+    icon: Link2Off,
+    title: "Take a share back",
+    desc: "Turn a link off and it stops working at once.",
   },
 ];
 
-const ALERTS = [
-  { time: "Just now", msg: "vault-init.key generated & sealed", status: "SEALED", color: "text-harvest-flame bg-marigold-glow border-harvest-flame/20" },
-  { time: "2m ago", msg: "Silvi AI agent attached to workspace", status: "ACTIVE", color: "text-ink-black bg-parchment-shadow/40 border-parchment-shadow" },
-  { time: "5m ago", msg: "Zero-knowledge handshake verified", status: "VERIFIED", color: "text-harvest-flame bg-marigold-glow border-harvest-flame/20" },
+// Sample events that tell the private, share, revoke story. Not real activity.
+const EVENTS = [
+  { time: "Just now", msg: "contract.pdf uploaded", status: "Private" },
+  { time: "2 min ago", msg: "Link to pitch-deck.pdf created", status: "Shared" },
+  { time: "5 min ago", msg: "Link to pitch-deck.pdf turned off", status: "Revoked" },
 ];
 
+// Panels sit on the artwork: .glass-strong + the AuthLayout scrim keep every
+// text color here at AA or better. Avoid #9a9a9a and #a381ff text on this side.
 export function ShowcaseSignup() {
-  const [scope, animate] = useAnimate();
-
-  useEffect(() => {
-    const easeOut = [0.22, 1, 0.36, 1] as const;
-
-    animate(".ss-badge", { opacity: 1, y: 0 }, { duration: 0.4, delay: 0.2, ease: easeOut });
-    animate(".ss-heading", { opacity: 1, y: 0 }, { duration: 0.5, delay: 0.35, ease: easeOut });
-    animate(
-      ".ss-feature",
-      { opacity: 1, y: 0 },
-      { duration: 0.45, delay: stagger(0.08, { startDelay: 0.5 }), ease: easeOut },
-    );
-    animate(".ss-divider", { scaleX: 1 }, { duration: 0.5, delay: 0.8, ease: "easeOut" });
-    animate(
-      ".ss-alert",
-      { opacity: 1, y: 0 },
-      { duration: 0.4, delay: stagger(0.06, { startDelay: 0.95 }), ease: easeOut },
-    );
-    animate(".ss-proof", { opacity: 1, y: 0 }, { duration: 0.4, delay: 1.15, ease: easeOut });
-  }, [animate]);
-
   return (
-    <div ref={scope} className="relative w-full flex flex-col gap-3.5 xl:gap-4">
-      {/* Top Silvi Live Banner */}
-      <div className="bg-white border border-parchment-shadow p-4 xl:p-4.5 rounded-2xl flex items-center justify-between shadow-harvest-sm">
-        <div className="flex items-center gap-3">
-          <SilviOrb status="idle" size={38} showGlow showRings interactive={false} />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-ink-black">Create Your Encrypted Vault</span>
-              <span className="px-2 py-0.5 rounded-full bg-marigold-glow border border-harvest-flame/30 text-harvest-flame text-[9px] font-mono font-bold">
-                5 GB FREE
-              </span>
-            </div>
-            <p className="text-[11px] text-warm-stone mt-0.5">
-              Zero credit card required · Instant setup
-            </p>
+    <div className="flex w-full flex-col gap-4">
+      <div className="glass-strong flex items-center gap-3 rounded-2xl p-4">
+        <SilviOrb status="idle" size={38} showGlow={false} showRings interactive={false} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-paper-white">Your drive is a minute away</span>
+            <span className="badge-harvest px-2 py-0.5 font-mono text-[11px]">5 GB free</span>
           </div>
-        </div>
-
-        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-marigold-glow border border-harvest-flame/25 text-harvest-flame text-[10px] font-mono font-bold">
-          <CheckCircle2 className="size-3" />
-          <span>READY</span>
+          <p className="mt-0.5 text-sm text-silver-smoke">No card needed. Name, email, password, done.</p>
         </div>
       </div>
 
-      {/* Main Glass Card */}
-      <div className="card-harvest rounded-3xl p-5 xl:p-6 w-full relative overflow-hidden">
-        {/* Ambient Glow */}
-        <div className="absolute -bottom-16 -left-16 size-48 bg-marigold-glow/60 rounded-full blur-3xl pointer-events-none" />
+      <div className="glass-strong w-full rounded-2xl p-5 xl:p-6">
+        <p className="mb-5 text-2xl font-bold leading-[1.05] tracking-[-0.03em] text-paper-white xl:text-3xl">
+          Frosted until you share. <span className="text-[#c9b6ff]">Clear when you choose.</span>
+        </p>
 
-        {/* Badge */}
-        <div className="ss-badge inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-marigold-glow border border-harvest-flame/25 mb-3 opacity-0 translate-y-2">
-          <div className="size-1.5 rounded-full bg-harvest-flame animate-pulse" />
-          <span className="text-[10px] font-mono font-bold tracking-wider text-harvest-flame">
-            SYSTEM INTEGRITY: SECURED
-          </span>
-        </div>
-
-        {/* Heading */}
-        <h2 className="ss-heading text-2xl xl:text-3xl font-bold leading-tight mb-4 text-ink-black tracking-tight opacity-0 translate-y-2">
-          Your private vault,{" "}
-          <span className="text-harvest-flame">
-            organized and protected.
-          </span>
-        </h2>
-
-        {/* Full-width balanced feature cards */}
-        <div className="space-y-2.5 mb-4 xl:mb-5 w-full">
-          {FEATURES.map(({ icon: Icon, title, desc, tag, color }) => (
-            <div
-              key={title}
-              className="ss-feature w-full p-3 rounded-2xl bg-cream-canvas border border-parchment-shadow hover:border-harvest-flame/40 transition-all flex items-center justify-between gap-3 opacity-0 translate-y-2"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={"shrink-0 size-8 rounded-xl flex items-center justify-center border " + color}>
-                  <Icon className="size-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-bold text-xs text-ink-black leading-none mb-1">{title}</div>
-                  <p className="text-[11px] text-warm-stone truncate leading-tight">{desc}</p>
-                </div>
-              </div>
-              <span className="shrink-0 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-white border border-parchment-shadow text-driftwood">
-                {tag}
+        <ul className="mb-5 divide-y divide-white/10 border-y border-white/10">
+          {FEATURES.map(({ icon: Icon, title, desc }) => (
+            <li key={title} className="flex items-center gap-3 py-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#a381ff]/30 bg-[#a381ff]/12 text-[#c9b6ff]">
+                <Icon className="size-4" aria-hidden="true" />
               </span>
-            </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-paper-white">{title}</div>
+                <p className="text-sm text-silver-smoke">{desc}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* Divider */}
-        <div className="ss-divider h-px bg-parchment-shadow mb-4 origin-left scale-x-0" />
-
-        {/* Real-time signals feed */}
-        <div className="mb-3.5 w-full">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <Bell className="w-3 h-3 text-harvest-flame" />
-              <span className="text-[10px] font-mono tracking-wider uppercase text-driftwood">
-                Real-time Vault Signals
-              </span>
-            </div>
-            <span className="text-[9px] font-mono text-harvest-flame">LIVE STREAM</span>
+        <div className="mb-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-silver-smoke">
+            <Bell className="size-3.5 text-[#c9b6ff]" aria-hidden="true" />
+            Recent activity
           </div>
-
-          <div className="space-y-1.5 w-full">
-            {ALERTS.map((alert, i) => (
-              <div
-                key={i}
-                className="ss-alert flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-cream-canvas border border-parchment-shadow opacity-0 translate-y-2"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-1.5 rounded-full bg-harvest-flame shrink-0" />
-                  <span className="text-[11px] text-ink-black font-mono truncate">{alert.msg}</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold border ${alert.color}`}>
-                    {alert.status}
-                  </span>
-                  <span className="text-[9px] font-mono text-driftwood">{alert.time}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Privacy reassurance */}
-        <div className="ss-proof flex items-center gap-2 pt-3 border-t border-parchment-shadow opacity-0 translate-y-2">
-          <div className="size-5 rounded-full bg-marigold-glow border border-harvest-flame/25 flex items-center justify-center shrink-0">
-            <Lock className="size-2.5 text-harvest-flame" />
-          </div>
-          <span className="text-[10px] text-warm-stone leading-snug">
-            Private by default — only you hold access unless you generate a share token.
+          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[11px] text-silver-smoke">
+            Sample
           </span>
         </div>
+
+        <ul className="space-y-1.5">
+          {EVENTS.map((e) => (
+            <li
+              key={e.msg}
+              className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2"
+            >
+              <span className="truncate font-mono text-xs text-foreground">{e.msg}</span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span
+                  className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
+                    e.status === "Shared" ? "bg-laser-violet text-[#141414]" : "border border-white/15 text-silver-smoke"
+                  }`}
+                >
+                  {e.status}
+                </span>
+                <span className="font-mono text-[11px] text-silver-smoke">{e.time}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

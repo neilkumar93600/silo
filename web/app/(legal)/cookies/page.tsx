@@ -1,3 +1,11 @@
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Cookie policy",
+  description: "The cookies Silo sets, what each one does, and how long it stays in your browser.",
+  alternates: { canonical: "/cookies" },
+}
+
 export default function CookiesPage() {
   return (
     <>

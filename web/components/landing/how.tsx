@@ -1,219 +1,172 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useRef, useState } from "react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import type { Variants } from "motion/react";
-import { UploadCloud, FolderTree, Link2, CheckCircle2, Search, Sparkles, TrendingUp, Compass, FolderPlus, Share2, Wand2, ArrowRight } from "lucide-react";
+import { UploadCloud, FolderTree, FileText, ChevronRight, Link2, Sparkles, ArrowRight } from "lucide-react";
 
-interface StepData {
-    id: string;
-    tabLabel: string;
-    tabIcon: React.ReactNode;
-    badge: string;
-    heading: string;
-    description: string;
-    mockupType: "upload" | "organize" | "share" | "assistant";
-}
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 
-const steps: StepData[] = [
+// Shared mockup surfaces. Solid tints, no blur: the panel behind already blurs.
+const tile = "rounded-[10px] border border-white/10 bg-white/[0.04]";
+const chipViolet = "rounded-full border border-[#a381ff]/30 bg-[#a381ff]/12 px-2.5 py-0.5 text-xs font-semibold text-[#c9b6ff]";
+const chipNeutral = "rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-[#bbbbbb]";
+
+const steps = [
     {
-        id: "step-1",
-        tabLabel: "1. Direct Upload",
-        tabIcon: <Compass className="w-5 h-5" />,
-        badge: "STEP 01: STREAMING UPLOAD",
+        label: "Upload",
         heading: "Drop files in, they stream straight to cloud storage.",
-        description: "Drag files anywhere on the page. Uploads stream browser-to-vault with live chunk progress — zero file size bottlenecks and instant cryptographic indexing.",
-        mockupType: "upload",
+        description: "Drag files onto the page or pick them from your device. Uploads go straight from your browser to cloud storage with live progress, so big files never wait on our servers.",
+        Mockup: UploadMockup,
     },
     {
-        id: "step-2",
-        tabLabel: "2. Visual Trees",
-        tabIcon: <FolderPlus className="w-5 h-5" />,
-        badge: "STEP 02: ORGANIZE",
+        label: "Organize",
         heading: "Nest folders as deep as you need.",
-        description: "Create folders, nest them with sub-structures, and drag-and-drop files seamlessly. Your drive stays neat with instant client-side directory management.",
-        mockupType: "organize",
+        description: "Create folders, nest them inside each other, and move files between them. Breadcrumbs and a folder tree keep you oriented however deep it gets.",
+        Mockup: OrganizeMockup,
     },
     {
-        id: "step-3",
-        tabLabel: "3. Granular Share",
-        tabIcon: <Share2 className="w-5 h-5" />,
-        badge: "STEP 03: VERIFIED SHARING",
-        heading: "Control exactly who sees your data.",
-        description: "Keep files strictly private, generate single-purpose unguessable links, or grant user-specific cryptographic access. Revocable anytime with zero trace.",
-        mockupType: "share",
+        label: "Share",
+        heading: "Decide who can open each file.",
+        description: "Keep a file private, turn on an unguessable link, or give one person access. Switch any of it off whenever you like.",
+        Mockup: ShareMockup,
     },
     {
-        id: "step-4",
-        tabLabel: "4. Ask Silvi",
-        tabIcon: <Wand2 className="w-5 h-5" />,
-        badge: "STEP 04: SILVI INTELLIGENCE",
-        heading: "Manage your whole vault in plain language.",
-        description: "Ask Silvi to search, organize, or prepare shares. Sensitive actions always pause for your confirmation first — complete safety by design.",
-        mockupType: "assistant",
+        label: "Ask Silvi",
+        heading: "Manage your files in plain language.",
+        description: "Ask Silvi to search, organize, or prepare shares. Anything that deletes or shares waits for your approval first.",
+        Mockup: AssistantMockup,
     },
 ];
 
-const rowVariants: Variants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0 },
+const listVariants: Variants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } },
 };
 
-const staggerVisible: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1 } },
+const rowVariants: Variants = {
+    hidden: { opacity: 0, y: 8 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE_OUT } },
 };
 
 function UploadMockup() {
+    const files = [
+        { name: "product-launch.mp4", size: "812 MB", progress: 0.72, status: "72%" },
+        { name: "team-offsite.zip", size: "156 MB", progress: 1, status: "Done" },
+    ];
     return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between bg-white/[0.04] p-3.5 rounded-xl border border-parchment-shadow shadow-sm">
-                <div className="flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-[#b997ff]/20 border border-[#b997ff]/30 flex items-center justify-center text-[#b997ff]">
-                        <UploadCloud className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-semibold text-[#f1f0ec]">Streaming Direct to Vault</span>
+        <div className="space-y-3">
+            <div className={tile + " flex items-center justify-between gap-3 p-3.5"}>
+                <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[#a381ff]/12 text-[#c9b6ff]">
+                        <UploadCloud className="size-4" />
+                    </span>
+                    <span className="truncate text-[13px] font-semibold text-[#e5e7e6]">Uploading to cloud storage</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-[#00f575]/10 border border-[#00f575]/20 px-2 py-0.5 rounded-full">
-                    <div className="size-1.5 rounded-full bg-[#00f575] animate-pulse" />
-                    <span className="text-[10px] font-mono font-bold text-[#00f575]">ACTIVE</span>
-                </div>
+                <span className={chipViolet + " flex shrink-0 items-center gap-1.5"}>
+                    <span className="size-1.5 rounded-full bg-[#a381ff] motion-safe:animate-pulse" />
+                    Live
+                </span>
             </div>
 
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={staggerVisible}
-                className="grid grid-cols-1 gap-2.5"
-            >
-                {[
-                    { name: "product-launch.mp4", size: "812 MB", status: "72% transferred", color: "text-[#b997ff]" },
-                    { name: "team-offsite.zip", size: "156 MB", status: "Completed", color: "text-[#00f575]" },
-                ].map((item, i) => (
-                    <motion.div
-                        key={i}
-                        variants={rowVariants}
-                        className="bg-white/[0.03] p-3.5 rounded-xl border border-parchment-shadow shadow-sm flex items-center justify-between hover:border-parchment-shadow transition-colors"
-                    >
-                        <div className="flex items-center gap-3">
-                            <div className="size-9 rounded-lg bg-[#2d2734] border border-parchment-shadow flex items-center justify-center text-[#f1f0ec] font-bold text-xs">
-                                {item.name.split(".").pop()?.toUpperCase()}
+            <motion.ul initial="hidden" animate="visible" variants={listVariants} className="space-y-2.5">
+                {files.map((file) => (
+                    <motion.li key={file.name} variants={rowVariants} className={tile + " flex items-center gap-3 p-3.5"}>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-[8px] border border-white/10 bg-[#262626] font-mono text-[11px] font-semibold text-[#e5e7e6]">
+                            {file.name.split(".").pop()?.toUpperCase()}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <p className="truncate font-mono text-[13px] text-[#e5e7e6]">{file.name}</p>
+                                <span className={"shrink-0 font-mono text-xs " + (file.progress === 1 ? "text-[#bbbbbb]" : "text-[#c9b6ff]")}>
+                                    {file.status}
+                                </span>
                             </div>
-                            <div>
-                                <p className="font-semibold text-xs text-[#f1f0ec]">{item.name}</p>
-                                <p className="text-[10px] text-[#a5a2a5]">{item.size}</p>
+                            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                                <motion.div
+                                    className="h-full origin-left rounded-full bg-[#a381ff]"
+                                    initial={{ scaleX: 0.04 }}
+                                    animate={{ scaleX: file.progress }}
+                                    transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.15 }}
+                                />
                             </div>
+                            <p className="mt-1.5 text-xs text-[#9a9a9a]">{file.size}</p>
                         </div>
-                        <div className="bg-white/[0.05] px-2.5 py-1 rounded-full border border-parchment-shadow">
-                            <span className={"text-xs font-mono font-semibold " + item.color}>{item.status}</span>
-                        </div>
-                    </motion.div>
+                    </motion.li>
                 ))}
-            </motion.div>
-        </div>
-    );
-}
-
-const shareLineVariants: Variants = {
-    hidden: { opacity: 0, x: -5 },
-    visible: { opacity: 1, x: 0 },
-};
-
-const shareStagger: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } },
-};
-
-function ShareMockup() {
-    return (
-        <div className="space-y-4">
-            <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-white/[0.04] rounded-2xl border border-parchment-shadow shadow-sm overflow-hidden"
-            >
-                <div className="bg-white/[0.03] px-4 py-2.5 border-b border-parchment-shadow flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-[#a5a2a5] uppercase tracking-wider">Access Permissions</span>
-                    <Link2 className="w-3.5 h-3.5 text-[#b997ff]" />
-                </div>
-                <div className="p-4 space-y-3">
-                    <motion.div
-                        initial="hidden"
-                        animate="visible"
-                        variants={shareStagger}
-                        className="space-y-2.5"
-                    >
-                        {[
-                            { label: "Public share link", state: "Disabled", color: "text-[#a5a2a5]" },
-                            { label: "j.rivera@company.com", state: "Access Granted", color: "text-[#00f575]" },
-                        ].map((row) => (
-                            <motion.div key={row.label} variants={shareLineVariants} className="flex items-center justify-between p-2 rounded-lg bg-white/[0.02]">
-                                <span className="text-xs text-[#f1f0ec]">{row.label}</span>
-                                <span className={"text-[10px] font-mono font-semibold bg-white/[0.04] px-2 py-0.5 rounded-full border border-parchment-shadow " + row.color}>{row.state}</span>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                </div>
-            </motion.div>
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-parchment-shadow"
-            >
-                <div className="flex items-center gap-2">
-                    <div className="size-7 rounded-lg bg-[#b997ff]/20 text-[#b997ff] flex items-center justify-center">
-                        <Link2 className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="text-xs font-medium text-[#f1f0ec]">Encrypted token key ready</span>
-                </div>
-                <div className="px-3 py-1 bg-[#00f575] text-black rounded-lg text-xs font-semibold shadow-sm cursor-pointer hover:bg-[#00f575]/90 transition-all">
-                    Copy Link
-                </div>
-            </motion.div>
+            </motion.ul>
         </div>
     );
 }
 
 function OrganizeMockup() {
+    const stats = [
+        { Icon: FolderTree, value: "18", label: "Folders" },
+        { Icon: FileText, value: "247", label: "Files" },
+    ];
     return (
-        <div className="space-y-4">
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={staggerVisible}
-                className="grid grid-cols-2 gap-3"
-            >
-                {[
-                    { icon: <FolderTree />, value: "18", label: "Encrypted Folders", color: "text-[#b997ff]" },
-                    { icon: <TrendingUp />, value: "247", label: "Files Indexed", color: "text-[#00f575]" },
-                ].map((stat, i) => (
-                    <motion.div
-                        key={i}
-                        variants={rowVariants}
-                        className="bg-white/[0.04] p-4 rounded-xl border border-parchment-shadow"
-                    >
-                        <div className={"size-8 rounded-lg flex items-center justify-center mb-2 bg-white/[0.05] " + stat.color}>
-                            {React.cloneElement(stat.icon as React.ReactElement<{ className?: string }>, { className: "w-4 h-4" })}
-                        </div>
-                        <p className="text-2xl font-bold text-[#f1f0ec]">{stat.value}</p>
-                        <p className="text-[10px] font-semibold text-[#a5a2a5] uppercase tracking-wider">{stat.label}</p>
-                    </motion.div>
+        <div className="space-y-3">
+            <motion.ul initial="hidden" animate="visible" variants={listVariants} className="grid grid-cols-2 gap-3">
+                {stats.map(({ Icon, value, label }) => (
+                    <motion.li key={label} variants={rowVariants} className={tile + " p-4"}>
+                        <span className="mb-3 grid size-8 place-items-center rounded-[8px] bg-[#a381ff]/12 text-[#c9b6ff]">
+                            <Icon className="size-4" />
+                        </span>
+                        <p className="text-2xl font-bold leading-none tracking-[-0.02em] text-white">{value}</p>
+                        <p className="mt-1.5 text-xs text-[#bbbbbb]">{label}</p>
+                    </motion.li>
                 ))}
-            </motion.div>
+            </motion.ul>
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 }}
-                className="bg-[#2d2734] border border-[#b997ff]/30 p-4 rounded-xl text-[#f1f0ec] shadow-lg"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: EASE_OUT, delay: 0.2 }}
+                className={tile + " p-4"}
             >
-                <div className="flex items-center gap-2 mb-2">
-                    <div className="size-2 rounded-full bg-[#b997ff]" />
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#b997ff]">Hierarchical Tree</span>
-                </div>
-                <p className="text-xs text-[#d0c9c4] leading-relaxed font-mono">
-                    /Design &gt; /2026 &gt; /Tokens — 3 nested tiers, updated instant locally.
+                <p className="text-xs font-semibold text-[#9a9a9a]">Folder path</p>
+                <p className="mt-2 flex flex-wrap items-center gap-1 font-mono text-[13px] text-[#e5e7e6]">
+                    Design <ChevronRight className="size-3.5 text-[#9a9a9a]" />
+                    2026 <ChevronRight className="size-3.5 text-[#9a9a9a]" />
+                    <span className="text-[#c9b6ff]">Tokens</span>
                 </p>
+                <p className="mt-2 text-xs leading-relaxed text-[#bbbbbb]">Three levels deep. Move a file onto any folder in the tree.</p>
+            </motion.div>
+        </div>
+    );
+}
+
+function ShareMockup() {
+    const people = [
+        { who: "Anyone with the link", access: "On", chip: chipViolet },
+        { who: "j.rivera@example.com", access: "Can view", chip: chipNeutral },
+    ];
+    return (
+        <div className="space-y-3">
+            <div className={tile + " overflow-hidden"}>
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+                    <span className="truncate text-[13px] font-semibold text-[#e5e7e6]">
+                        Who can open <span className="font-mono font-normal">team-offsite.zip</span>
+                    </span>
+                    <Link2 className="size-4 shrink-0 text-[#c9b6ff]" />
+                </div>
+                <motion.ul initial="hidden" animate="visible" variants={listVariants} className="space-y-1 p-2">
+                    {people.map((row) => (
+                        <motion.li key={row.who} variants={rowVariants} className="flex items-center justify-between gap-3 rounded-[8px] px-2 py-2.5">
+                            <span className="truncate text-[13px] text-[#e5e7e6]">{row.who}</span>
+                            <span className={row.chip + " shrink-0"}>{row.access}</span>
+                        </motion.li>
+                    ))}
+                </motion.ul>
+            </div>
+            <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: EASE_OUT, delay: 0.24 }}
+                className={tile + " flex items-center justify-between gap-3 p-3"}
+            >
+                <span className="truncate font-mono text-[13px] text-[#bbbbbb]">/s/k7Qx9mP2</span>
+                <span className="shrink-0 rounded-full bg-[#a381ff] px-3 py-1 text-xs font-semibold text-[#141414]">Copy link</span>
             </motion.div>
         </div>
     );
@@ -221,153 +174,142 @@ function OrganizeMockup() {
 
 function AssistantMockup() {
     return (
-        <div className="space-y-4">
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={staggerVisible}
-                className="flex items-center justify-around py-3 relative bg-white/[0.03] rounded-xl border border-parchment-shadow"
-            >
-                {[
-                    { icon: <Search />, active: true, label: "Search" },
-                    { icon: <Sparkles />, active: true, label: "Analyze" },
-                    { icon: <CheckCircle2 />, active: true, label: "Guard" },
-                ].map((item, i) => (
-                    <motion.div
-                        key={i}
-                        className={"size-9 rounded-xl flex items-center justify-center border transition-all " + (item.active ? "bg-[#b997ff]/20 border-[#b997ff]/40 text-[#b997ff]" : "bg-white/[0.04] border-parchment-shadow text-[#a5a2a5]")}
-                    >
-                        {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, { className: "w-4 h-4" })}
-                    </motion.div>
-                ))}
-            </motion.div>
-            <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="bg-[#2d2734] p-4 rounded-xl border border-parchment-shadow space-y-2"
-            >
-                <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#f1f0ec]">Silvi Guardian Protocol</span>
-                    <span className="text-[10px] font-mono text-[#00f575] bg-[#00f575]/10 px-2 py-0.5 rounded-full border border-[#00f575]/20">Verified</span>
+        <motion.div initial="hidden" animate="visible" variants={listVariants} className="space-y-3">
+            <motion.p variants={rowVariants} className="ml-auto w-fit max-w-[85%] rounded-[12px] rounded-br-[4px] bg-white/[0.08] px-3.5 py-2.5 text-[13px] text-[#e5e7e6]">
+                Share team-offsite.zip with j.rivera
+            </motion.p>
+            <motion.div variants={rowVariants} className={tile + " max-w-[92%] p-4"}>
+                <div className="mb-2 flex items-center gap-2">
+                    <span className="grid size-6 place-items-center rounded-full bg-[#a381ff]/12 text-[#c9b6ff]">
+                        <Sparkles className="size-3.5" />
+                    </span>
+                    <span className="text-xs font-semibold text-[#e5e7e6]">Silvi</span>
                 </div>
-                <p className="text-xs text-[#d0c9c4] leading-relaxed">
-                    &ldquo;Share team-offsite.zip with j.rivera?&rdquo; — Pauses and prompts for explicit approval before any changes occur.
+                <p className="text-[13px] leading-relaxed text-[#bbbbbb]">
+                    This gives <span className="font-mono text-[#e5e7e6]">j.rivera@example.com</span> view access to team-offsite.zip. Go ahead?
                 </p>
+                <div className="mt-3 flex gap-2">
+                    <span className="rounded-full bg-[#a381ff] px-3 py-1 text-xs font-semibold text-[#141414]">Approve</span>
+                    <span className={chipNeutral + " py-1"}>Cancel</span>
+                </div>
             </motion.div>
-        </div>
+            <motion.p variants={rowVariants} className="text-xs text-[#9a9a9a]">Nothing changes until you approve.</motion.p>
+        </motion.div>
     );
 }
 
 export default function LandingHowItWorks({ className }: { className?: string }) {
     const [activeTab, setActiveTab] = useState(0);
+    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const step = steps[activeTab];
 
-    const renderMockup = () => {
-        switch (steps[activeTab].mockupType) {
-            case "upload": return <UploadMockup />;
-            case "organize": return <OrganizeMockup />;
-            case "share": return <ShareMockup />;
-            case "assistant": return <AssistantMockup />;
-            default: return null;
-        }
+    // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
+    const onTabKeyDown = (e: React.KeyboardEvent) => {
+        const moves: Record<string, number> = { ArrowRight: activeTab + 1, ArrowLeft: activeTab - 1, Home: 0, End: steps.length - 1 };
+        if (!(e.key in moves)) return;
+        e.preventDefault();
+        const next = (moves[e.key] + steps.length) % steps.length;
+        setActiveTab(next);
+        tabRefs.current[next]?.focus();
     };
 
     return (
         <section
             id="how-it-works"
-            className={"bg-[#1c1624] py-28 px-6 md:px-20 font-sans overflow-hidden border-t border-white/[0.06] " + (className || "")}
+            aria-labelledby="how-heading"
+            className={"relative isolate overflow-hidden border-t border-white/[0.06] bg-[#141414] px-5 py-20 font-sans sm:px-8 md:px-12 md:py-28 " + (className ?? "")}
         >
-            <div className="max-w-[1200px] mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.6 }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="font-bold text-4xl md:text-5xl text-[#f1f0ec] leading-tight mb-4 tracking-tight">
-                        From upload to shared, <br className="hidden sm:inline" />
-                        <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-                            in four clean steps
-                        </span>
-                    </h2>
-                    <p className="text-base text-[#d0c9c4] max-w-[520px] mx-auto leading-relaxed">
-                        No complexity or opaque settings — this is how Silo keeps your workflow fast, seamless, and private.
-                    </p>
-                </motion.div>
+            <div aria-hidden="true" className="ambient pointer-events-none absolute inset-0 -z-10" />
+            <MotionConfig reducedMotion="user">
+                <div className="mx-auto max-w-[1200px]">
+                    <div className="mx-auto mb-12 max-w-[680px] text-center md:mb-16">
+                        <h2 id="how-heading" className="text-[34px] font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl md:text-[56px]">
+                            From upload to <span className="text-[#a381ff]">shared</span>,<br className="hidden sm:inline" /> in four clean steps
+                        </h2>
+                        <p className="mx-auto mt-5 max-w-[52ch] text-base leading-[1.55] text-[#bbbbbb] sm:text-lg">
+                            No settings to hunt for. Four steps, and every one of them keeps your files private until you say otherwise.
+                        </p>
+                    </div>
 
-                {/* Steps Header Nav */}
-                <div className="bg-[#2d2734]/60 backdrop-blur-2xl rounded-t-[28px] flex flex-row overflow-x-auto no-scrollbar border-x border-t border-parchment-shadow p-2.5 gap-2 shadow-lg">
-                    {steps.map((step, index) => (
-                        <button
-                            key={step.id}
-                            onClick={() => setActiveTab(index)}
-                            className={"flex-1 min-w-[180px] md:min-w-0 py-3.5 px-5 flex items-center justify-center gap-3 transition-all duration-300 relative rounded-2xl outline-none border cursor-pointer hover:-translate-y-0.5 " + (
-                                activeTab === index
-                                    ? "bg-white/[0.08] border-[#b997ff]/40 text-[#f1f0ec] shadow-[0_0_20px_rgba(185,151,255,0.15)]"
-                                    : "border-transparent text-[#a5a2a5] hover:text-white hover:bg-white/[0.04]"
-                            )}
-                        >
-                            <div className={"size-8 rounded-xl flex items-center justify-center transition-all " + (
-                                activeTab === index
-                                    ? "bg-[#b997ff] text-black shadow-md"
-                                    : "bg-white/[0.06] text-[#a5a2a5]"
-                            )}>
-                                {step.tabIcon}
-                            </div>
-                            <span className={"text-xs tracking-tight whitespace-nowrap " + (activeTab === index ? "font-bold text-[#f1f0ec]" : "font-medium")}>
-                                {step.tabLabel}
-                            </span>
-                        </button>
-                    ))}
-                </div>
+                    {/* Phone: 2x2 grid of pills. sm and up: one centered pill bar. */}
+                    <div
+                        role="tablist"
+                        aria-label="How Silo works, step by step"
+                        onKeyDown={onTabKeyDown}
+                        className="glass-strong mx-auto grid w-full grid-cols-2 gap-1.5 rounded-[24px] p-1.5 sm:flex sm:w-fit sm:rounded-full"
+                    >
+                        {steps.map((s, i) => {
+                            const selected = i === activeTab;
+                            return (
+                                <button
+                                    key={s.label}
+                                    ref={(el) => { tabRefs.current[i] = el; }}
+                                    type="button"
+                                    role="tab"
+                                    id={"how-tab-" + i}
+                                    aria-selected={selected}
+                                    aria-controls="how-panel"
+                                    tabIndex={selected ? 0 : -1}
+                                    onClick={() => setActiveTab(i)}
+                                    className={
+                                        "relative flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-[color,background-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a381ff] md:px-5 " +
+                                        (selected ? "text-[#141414]" : "text-[#bbbbbb] hover:bg-white/[0.06] hover:text-[#e5e7e6]")
+                                    }
+                                >
+                                    {selected && (
+                                        <motion.span
+                                            layoutId="how-tab-pill"
+                                            aria-hidden="true"
+                                            className="absolute inset-0 rounded-full bg-[#a381ff]"
+                                            transition={{ duration: 0.3, ease: EASE_IN_OUT }}
+                                        />
+                                    )}
+                                    <span className="relative font-mono text-xs">{"0" + (i + 1)}</span>
+                                    <span className="relative">{s.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                {/* Step Body Content */}
-                <div className="bg-[#2d2734]/40 backdrop-blur-3xl rounded-b-[28px] border-x border-b border-parchment-shadow min-h-[480px] p-8 md:p-16 relative shadow-[0_25px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.08)]">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={activeTab}
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            transition={{ duration: 0.35, ease: "easeOut" }}
-                            className="grid lg:grid-cols-[45%_55%] gap-12 lg:gap-16 items-center"
-                        >
-                            <div className="flex flex-col gap-6">
-                                <div>
-                                    <span className="inline-block border border-[#b997ff]/30 rounded-full px-3.5 py-1 text-[11px] font-mono font-bold tracking-wider text-[#b997ff] bg-[#b997ff]/10 mb-3 uppercase">
-                                        {steps[activeTab].badge}
-                                    </span>
-                                    <h3 className="font-bold text-2xl md:text-3xl text-[#f1f0ec] leading-[1.25] mt-2 tracking-tight">
-                                        {steps[activeTab].heading}
+                    <div
+                        role="tabpanel"
+                        id="how-panel"
+                        aria-labelledby={"how-tab-" + activeTab}
+                        className="glass mt-4 grid grid-cols-1 rounded-[16px] p-5 sm:p-8 lg:min-h-[480px] lg:p-14"
+                    >
+                        {/* Old and new step share one grid cell, so the panel never collapses mid-swap. */}
+                        <AnimatePresence initial={false}>
+                            <motion.div
+                                key={activeTab}
+                                initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
+                                animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.3, ease: EASE_OUT } }}
+                                exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: EASE_OUT } }}
+                                className="col-start-1 row-start-1 grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-16"
+                            >
+                                <div className="flex flex-col items-start gap-5">
+                                    <span className="badge-harvest px-3 py-1 font-mono text-xs">{"Step 0" + (activeTab + 1) + " of 04"}</span>
+                                    <h3 className="text-[26px] font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-3xl md:text-[34px]">
+                                        {step.heading}
                                     </h3>
-                                </div>
-
-                                <p className="text-sm md:text-base text-[#d0c9c4] leading-relaxed max-w-[460px]">
-                                    {steps[activeTab].description}
-                                </p>
-
-                                <div className="pt-2">
+                                    <p className="max-w-[46ch] text-base leading-[1.6] text-[#bbbbbb]">{step.description}</p>
                                     <a
                                         href="/signup"
-                                        className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold bg-[#00f575] text-black hover:bg-[#00f575]/90 transition-all shadow-[0_0_24px_rgba(0,245,117,0.35)] hover:scale-105 active:scale-95 cursor-pointer"
+                                        className="btn-primary-harvest group mt-2 inline-flex min-h-[44px] items-center gap-2 px-6 py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a381ff]"
                                     >
-                                        <span>Start free now</span>
-                                        <ArrowRight className="w-4 h-4" />
+                                        Create a free account
+                                        <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
                                     </a>
                                 </div>
-                            </div>
 
-                            <div className="flex items-center justify-center">
-                                <div className="w-full max-w-[500px] rounded-3xl p-6 border border-parchment-shadow bg-[#1c1624]/80 shadow-2xl backdrop-blur-xl">
-                                    {renderMockup()}
+                                {/* Illustration only: the text column carries the meaning. */}
+                                <div aria-hidden="true" className="mx-auto w-full max-w-[500px] rounded-[12px] border border-white/10 bg-[#141414]/60 p-4 sm:p-6">
+                                    <step.Mockup />
                                 </div>
-                            </div>
-                        </motion.div>
-                    </AnimatePresence>
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
                 </div>
-            </div>
+            </MotionConfig>
         </section>
     );
 }
-

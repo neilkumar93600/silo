@@ -9,151 +9,177 @@ import {
     Share2,
     CheckIcon,
     XIcon,
-    AlertTriangleIcon,
-    Sparkles,
+    ShieldCheck,
     CheckCircle2,
     FolderCheck,
-    ArrowRight,
+    ArrowUp,
     type LucideIcon,
 } from "lucide-react";
 import { SilviOrb, type ExtendedSilviStatus } from "@/components/assistant/silvi-orb";
 
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+type Decision = "approved" | "cancelled" | null;
+
 interface Scenario {
     id: string;
     label: string;
+    hint: string;
     icon: LucideIcon;
     status: ExtendedSilviStatus;
     statusBadge: string;
-    statusBadgeColor: string;
     userQuery: string;
-    renderResponse: () => React.ReactNode;
+    renderResponse: (decision: Decision, decide: (d: Decision) => void) => React.ReactNode;
+}
+
+const focusRing =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a381ff]";
+
+function FileRow({ type, name, meta }: { type: string; name: string; meta: string }) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+                <span className="rounded-full bg-[rgba(163,129,255,0.12)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#c9b6ff]">
+                    {type}
+                </span>
+                <span className="truncate font-mono text-[13px] text-[#e5e7e6]">{name}</span>
+            </div>
+            <span className="font-mono text-xs text-[#bbbbbb]">{meta}</span>
+        </div>
+    );
 }
 
 const scenarios: Scenario[] = [
     {
         id: "search",
-        label: "Instant Query",
+        label: "Find files",
+        hint: "Search by what you remember",
         icon: Search,
         status: "thinking",
-        statusBadge: "Scanning Vault...",
-        statusBadgeColor: "text-[#b997ff] bg-[#b997ff]/10 border-[#b997ff]/30",
+        statusBadge: "Searching",
         userQuery: "Find my Q3 invoices and tax filings from last quarter",
         renderResponse: () => (
-            <div className="space-y-2">
-                <p className="text-xs text-[#d0c9c4] leading-relaxed">
-                    Found 2 encrypted files matching &ldquo;Q3 invoices&rdquo;:
-                </p>
-                <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/[0.04] border border-parchment-shadow hover:border-[#b997ff]/30 transition-colors">
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00f575]/10 text-[#00f575] border border-[#00f575]/20 font-bold">XLS</span>
-                            <span className="text-xs font-medium text-[#f1f0ec]">q3-invoices-final.xlsx</span>
-                        </div>
-                        <span className="text-[11px] font-mono text-[#a5a2a5]">1.1 MB · Private</span>
-                    </div>
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/[0.04] border border-parchment-shadow hover:border-[#b997ff]/30 transition-colors">
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#ff5632]/10 text-[#ff5632] border border-[#ff5632]/20 font-bold">PDF</span>
-                            <span className="text-xs font-medium text-[#f1f0ec]">tax-filings-q3.pdf</span>
-                        </div>
-                        <span className="text-[11px] font-mono text-[#a5a2a5]">3.4 MB · Private</span>
-                    </div>
+            <div className="space-y-2.5">
+                <p>Found 2 files matching &ldquo;Q3 invoices&rdquo;:</p>
+                <div className="space-y-1.5">
+                    <FileRow type="XLS" name="q3-invoices-final.xlsx" meta="1.1 MB · Private" />
+                    <FileRow type="PDF" name="tax-filings-q3.pdf" meta="3.4 MB · Private" />
                 </div>
             </div>
         ),
     },
     {
         id: "storage",
-        label: "Storage Audit",
+        label: "Check storage",
+        hint: "See what uses your space",
         icon: HardDrive,
         status: "typing",
-        statusBadge: "Generating Analytics...",
-        statusBadgeColor: "text-[#ff9efa] bg-[#ff9efa]/10 border-[#ff9efa]/30",
+        statusBadge: "Reading storage",
         userQuery: "What's taking up the most space in my vault?",
         renderResponse: () => (
             <div className="space-y-2.5">
-                <p className="text-xs text-[#d0c9c4] leading-relaxed">
-                    Here is your current storage breakdown across 1.4 GB used:
-                </p>
+                <p>You are using 1.4 GB. The two biggest groups:</p>
                 <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-[#f1f0ec] p-2 rounded-lg bg-white/[0.04] border border-parchment-shadow">
-                        <div className="flex items-center gap-2">
-                            <span className="size-2 rounded-full bg-[#b997ff]" />
-                            <span>Videos & Media</span>
+                    {[
+                        ["Videos", "812 MB · 58%"],
+                        ["Archives", "156 MB · 11%"],
+                    ].map(([kind, size]) => (
+                        <div
+                            key={kind}
+                            className="flex items-center justify-between rounded-md border border-white/10 bg-white/[0.04] px-3 py-2"
+                        >
+                            <span className="flex items-center gap-2 text-[#e5e7e6]">
+                                <span className="size-2 rounded-full bg-[#a381ff]" />
+                                {kind}
+                            </span>
+                            <span className="font-mono text-[13px] font-semibold text-[#c9b6ff]">{size}</span>
                         </div>
-                        <span className="font-mono text-[#b997ff] font-semibold">812 MB (58%)</span>
-                    </div>
-                    <div className="flex items-center justify-between text-xs text-[#f1f0ec] p-2 rounded-lg bg-white/[0.04] border border-parchment-shadow">
-                        <div className="flex items-center gap-2">
-                            <span className="size-2 rounded-full bg-[#ff9efa]" />
-                            <span>Compressed Archives</span>
-                        </div>
-                        <span className="font-mono text-[#ff9efa] font-semibold">156 MB (11%)</span>
-                    </div>
+                    ))}
                 </div>
-                <div className="text-[11px] text-[#a5a2a5] flex items-center gap-1.5 pt-1">
-                    <Sparkles size={12} className="text-[#00f575]" />
-                    Tip: 2 duplicate test videos (340 MB) can be safely archived.
-                </div>
+                <p className="text-[13px] text-[#bbbbbb]">
+                    Largest file: <span className="font-mono text-[#e5e7e6]">launch-demo.mov</span> (412 MB)
+                </p>
             </div>
         ),
     },
     {
         id: "guard",
-        label: "Safe Confirmation",
+        label: "Approve a share",
+        hint: "Nothing goes public on its own",
         icon: Share2,
         status: "checking",
-        statusBadge: "Paused for Confirmation",
-        statusBadgeColor: "text-[#ff5632] bg-[#ff5632]/10 border-[#ff5632]/30",
-        userQuery: "Make team-offsite.zip public and share with j.rivera@company.com",
-        renderResponse: () => (
-            <div className="space-y-3">
-                <div className="flex flex-col gap-2.5 rounded-xl border border-[#ff5632]/40 bg-[#ff5632]/10 p-3.5">
-                    <div className="flex items-start gap-2.5">
-                        <div className="rounded-lg bg-[#ff5632]/20 p-1.5 text-[#ff5632] shrink-0 mt-0.5 border border-[#ff5632]/30">
-                            <AlertTriangleIcon className="size-4" />
-                        </div>
-                        <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                            <span className="text-xs font-semibold text-[#f1f0ec]">Verification Required</span>
-                            <p className="text-[11px] text-[#d0c9c4] leading-relaxed">
-                                This will change access permissions from <strong className="text-white">Private</strong> to <strong className="text-[#ff9efa]">Public Share</strong> for <code className="text-xs text-[#b997ff]">team-offsite.zip</code>.
-                            </p>
-                        </div>
+        statusBadge: "Waiting for you",
+        userQuery: "Make team-offsite.zip public and share it with j.rivera@company.com",
+        renderResponse: (decision, decide) => (
+            <div className="flex flex-col gap-3 rounded-lg border border-[#a381ff]/40 bg-[rgba(163,129,255,0.08)] p-3.5">
+                <div className="flex items-start gap-2.5">
+                    <span className="mt-0.5 shrink-0 rounded-full bg-[rgba(163,129,255,0.14)] p-1.5 text-[#c9b6ff]">
+                        <ShieldCheck className="size-4" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-[#e5e7e6]">Needs your approval</p>
+                        <p className="mt-0.5 text-[#bbbbbb]">
+                            Make <code className="font-mono text-[13px] text-[#c9b6ff]">team-offsite.zip</code> public
+                            and share it with <span className="break-all text-[#e5e7e6]">j.rivera@company.com</span>.
+                        </p>
                     </div>
-                    <div className="flex items-center gap-2 pt-2 border-t border-[#ff5632]/20">
-                        <button className="flex h-7 items-center gap-1.5 rounded-lg bg-[#ff5632] px-3 text-xs font-semibold text-white hover:bg-[#ff5632]/90 transition-all cursor-pointer">
-                            <CheckIcon className="size-3.5" />
-                            Approve Action
-                        </button>
-                        <button className="flex h-7 items-center gap-1.5 rounded-lg border border-parchment-shadow bg-white/[0.04] px-3 text-xs text-[#d0c9c4] hover:text-white hover:bg-marigold-glow/50 transition-all cursor-pointer">
-                            <XIcon className="size-3.5" />
-                            Cancel
-                        </button>
-                    </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-3">
+                    {decision === null ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                            {/* ponytail: global .btn-primary-harvest = violet fill, #141414 label, bone flood on hover, scale .97 on press */}
+                            <button
+                                type="button"
+                                onClick={() => decide("approved")}
+                                className={"btn-primary-harvest inline-flex min-h-11 items-center gap-1.5 px-4 text-sm " + focusRing}
+                            >
+                                <CheckIcon className="size-4" aria-hidden />
+                                Approve
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => decide("cancelled")}
+                                className={
+                                    "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 font-[family-name:var(--font-button)] text-sm font-semibold text-[#e5e7e6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25 hover:bg-white/[0.14] active:scale-[0.97] " +
+                                    focusRing
+                                }
+                            >
+                                <XIcon className="size-4" aria-hidden />
+                                Cancel
+                            </button>
+                        </div>
+                    ) : decision === "approved" ? (
+                        <p className="flex items-start gap-2 text-[#e5e7e6]">
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#4ade80]" aria-hidden />
+                            Done. team-offsite.zip is public and shared with j.rivera@company.com. You can make it private again anytime.
+                        </p>
+                    ) : (
+                        <p className="flex items-start gap-2 text-[#e5e7e6]">
+                            <XIcon className="mt-0.5 size-4 shrink-0 text-[#bbbbbb]" aria-hidden />
+                            Cancelled. team-offsite.zip is still private and not shared.
+                        </p>
+                    )}
                 </div>
             </div>
         ),
     },
     {
         id: "organize",
-        label: "Auto-Organize",
+        label: "Tidy folders",
+        hint: "Move files where they belong",
         icon: FolderTree,
         status: "success",
-        statusBadge: "Vault Cleaned & Organized",
-        statusBadgeColor: "text-[#00f575] bg-[#00f575]/10 border-[#00f575]/30",
-        userQuery: "Move all Figma exports and design tokens into a /Design System folder",
+        statusBadge: "Done",
+        userQuery: "Move all Figma exports and design tokens into a Design System folder",
         renderResponse: () => (
-            <div className="space-y-2">
-                <div className="p-3 rounded-xl bg-[#00f575]/10 border border-[#00f575]/30 flex items-start gap-2.5">
-                    <div className="p-1 rounded-lg bg-[#00f575]/20 text-[#00f575] shrink-0 mt-0.5">
-                        <FolderCheck className="size-4" />
-                    </div>
-                    <div>
-                        <span className="text-xs font-semibold text-[#f1f0ec]">Organized 5 files into /Design System</span>
-                        <p className="text-[11px] text-[#d0c9c4] mt-0.5">
-                            Created folder hierarchy and updated cryptographic indexes with zero data re-upload.
-                        </p>
-                    </div>
+            <div className="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] p-3.5">
+                <span className="mt-0.5 shrink-0 rounded-full bg-[rgba(163,129,255,0.14)] p-1.5 text-[#c9b6ff]">
+                    <FolderCheck className="size-4" aria-hidden />
+                </span>
+                <div>
+                    <p className="font-semibold text-[#e5e7e6]">Moved 5 files into /Design System</p>
+                    <p className="mt-0.5 text-[#bbbbbb]">Created the folder and moved the files. Nothing was re-uploaded.</p>
                 </div>
             </div>
         ),
@@ -161,166 +187,162 @@ const scenarios: Scenario[] = [
 ];
 
 export default function LandingSilvi({ className }: { className?: string }) {
-    const [selectedScenario, setSelectedScenario] = useState<string>("guard");
-    const activeScenario = scenarios.find((s) => s.id === selectedScenario) || scenarios[0];
+    const [selectedId, setSelectedId] = useState("guard");
+    const [decision, setDecision] = useState<Decision>(null);
+    const index = Math.max(0, scenarios.findIndex((s) => s.id === selectedId));
+    const active = scenarios[index];
+
+    const select = (id: string) => {
+        setSelectedId(id);
+        setDecision(null);
+    };
+
+    const status: ExtendedSilviStatus =
+        decision === "approved" ? "success" : decision === "cancelled" ? "idle" : active.status;
+    const badge = decision === "approved" ? "Done" : decision === "cancelled" ? "Cancelled" : active.statusBadge;
 
     return (
-        <section id="silvi" className={"bg-[#1c1624] py-28 px-6 md:px-12 relative overflow-hidden " + (className || "")}>
-            {/* Ambient Background Glows */}
-            <div className="absolute top-1/4 -left-40 size-96 bg-[#b997ff]/10 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-10 -right-40 size-96 bg-[#00f575]/10 rounded-full blur-[120px] pointer-events-none" />
+        <section
+            aria-labelledby="silvi-heading"
+            className={"relative overflow-hidden border-t border-white/[0.06] bg-[#1e1e1e] px-6 py-24 md:px-12 md:py-32 " + (className || "")}
+        >
+            <div aria-hidden className="ambient pointer-events-none absolute inset-0" />
 
-            <div className="max-w-7xl mx-auto relative z-10">
-                <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                    
-                    {/* Left Column: Heading, Info & Interactive Scenario Switcher */}
-                    <div className="lg:col-span-6 flex flex-col">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            className="inline-flex items-center gap-2 rounded-full border border-[#b997ff]/30 bg-[#b997ff]/10 px-3.5 py-1 mb-5 w-fit"
-                        >
-                            <SilviOrb status={activeScenario.status} size={16} showGlow={false} interactive={false} />
-                            <span className="text-xs font-semibold tracking-wider text-[#b997ff] uppercase">
-                                Reactive Vault Assistant
-                            </span>
-                        </motion.div>
+            <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-16">
+                {/* Left: copy and example switcher */}
+                <div className="flex flex-col lg:col-span-5">
+                    <span className="badge-harvest mb-5 inline-flex w-fit items-center gap-2 px-3 py-1 text-xs">
+                        <SilviOrb status={status} size={16} showGlow={false} interactive={false} />
+                        Silvi, the Silo assistant
+                    </span>
 
-                        <motion.h2
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{ duration: 0.6, delay: 0.05 }}
-                            className="text-4xl md:text-5xl font-bold text-[#f1f0ec] tracking-tight leading-[1.15] mb-5"
-                        >
-                            Your vault, managed <br />
-                            <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-                                in plain language.
-                            </span>
-                        </motion.h2>
+                    <h2
+                        id="silvi-heading"
+                        className="mb-5 text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-[#e5e7e6] md:text-5xl"
+                    >
+                        Your vault, managed <span className="text-[#a381ff]">in plain language.</span>
+                    </h2>
 
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{ duration: 0.6, delay: 0.1 }}
-                            className="text-base text-[#d0c9c4] leading-relaxed max-w-xl mb-8"
-                        >
-                            Silvi is Doppler&apos;s ambient vault intelligence. It morphs its behavior dynamically across searching, analyzing storage, and guarding permissions — never executing a sensitive action without your explicit cryptographic confirmation.
-                        </motion.p>
+                    <p className="mb-8 max-w-[60ch] text-base leading-relaxed text-[#bbbbbb]">
+                        Silvi is the assistant inside Silo. Ask it to find files, explain what is using your space, or tidy
+                        folders. Anything that deletes, shares or makes a file public waits for you to approve it.
+                    </p>
 
-                        {/* Interactive Scenario Buttons */}
-                        <div className="space-y-2.5">
-                            <p className="text-xs uppercase tracking-wider font-semibold text-[#a5a2a5] mb-2">
-                                Test Interactive Silvi States:
-                            </p>
-                            <div className="grid grid-cols-2 gap-2.5">
-                                {scenarios.map((scenario) => {
-                                    const isSelected = scenario.id === activeScenario.id;
-                                    const Icon = scenario.icon;
-                                    return (
-                                        <button
-                                            key={scenario.id}
-                                            onClick={() => setSelectedScenario(scenario.id)}
-                                            className={"flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all duration-200 cursor-pointer hover:-translate-y-0.5 " + (
-                                                isSelected
-                                                    ? "bg-[#2d2734] border-[#b997ff] shadow-[0_0_20px_rgba(185,151,255,0.25)] text-white"
-                                                    : "bg-white/[0.03] border-parchment-shadow hover:border-parchment-shadow hover:bg-white/[0.06] text-[#d0c9c4]"
-                                            )}
-                                        >
-                                            <div className={"size-8 rounded-lg flex items-center justify-center shrink-0 " + (
-                                                isSelected ? "bg-[#b997ff]/20 text-[#b997ff]" : "bg-white/[0.06] text-[#a5a2a5]"
-                                            )}>
-                                                <Icon size={16} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="text-xs font-semibold block text-[#f1f0ec]">{scenario.label}</span>
-                                                <span className="text-[10px] text-[#a5a2a5] truncate block">{scenario.status}</span>
-                                            </div>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column: Live Animated Silvi Console & Chat Flow */}
-                    <div className="lg:col-span-6">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.96 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{ duration: 0.6 }}
-                            className="rounded-3xl border border-parchment-shadow bg-[#2d2734]/50 backdrop-blur-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden"
-                        >
-                            {/* Vault Console Header */}
-                            <div className="flex h-16 items-center justify-between border-b border-parchment-shadow px-6 bg-white/[0.02]">
-                                <div className="flex items-center gap-3.5">
-                                    <SilviOrb status={activeScenario.status} size={42} showGlow={true} showRings={true} interactive={true} />
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-sm font-bold text-[#f1f0ec]">Silvi Vault Agent</span>
-                                            <span className={"text-[10px] font-mono font-medium px-2 py-0.5 rounded-full border " + activeScenario.statusBadgeColor}>
-                                                {activeScenario.statusBadge}
-                                            </span>
-                                        </div>
-                                        <span className="text-[11px] text-[#a5a2a5]">Real-time encrypted session</span>
-                                    </div>
-                                </div>
-                                <span className="text-xs font-mono text-[#00f575] flex items-center gap-1.5 bg-[#00f575]/10 border border-[#00f575]/20 px-2.5 py-1 rounded-full">
-                                    <span className="size-1.5 rounded-full bg-[#00f575] animate-pulse" />
-                                    Active
-                                </span>
-                            </div>
-
-                            {/* Chat Conversation Body */}
-                            <div className="p-6 space-y-5 min-h-[340px] flex flex-col justify-center">
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={activeScenario.id}
-                                        initial={{ opacity: 0, y: 12 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -12 }}
-                                        transition={{ duration: 0.25 }}
-                                        className="space-y-4"
+                    <p id="silvi-examples" className="mb-3 text-sm font-semibold text-[#bbbbbb]">
+                        Try an example
+                    </p>
+                    <div role="group" aria-labelledby="silvi-examples" className="grid grid-cols-2 gap-2.5">
+                        {scenarios.map((scenario) => {
+                            const selected = scenario.id === active.id;
+                            const Icon = scenario.icon;
+                            return (
+                                <button
+                                    key={scenario.id}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => select(scenario.id)}
+                                    className={
+                                        "flex min-h-14 items-center gap-3 rounded-lg border p-3 text-left transition-[background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] " +
+                                        focusRing +
+                                        " " +
+                                        (selected
+                                            ? "border-[#a381ff]/60 bg-[rgba(163,129,255,0.12)]"
+                                            : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.08]")
+                                    }
+                                >
+                                    <span
+                                        className={
+                                            "flex size-8 shrink-0 items-center justify-center rounded-full " +
+                                            (selected ? "bg-[#a381ff] text-[#141414]" : "bg-white/[0.06] text-[#bbbbbb]")
+                                        }
                                     >
-                                        {/* User Bubble */}
-                                        <div className="flex justify-end pl-8">
-                                            <div className="rounded-2xl rounded-tr-sm bg-[#b997ff]/20 border border-[#b997ff]/30 px-4 py-3 text-xs text-[#f1f0ec] leading-relaxed max-w-[90%] shadow-[0_4px_16px_rgba(185,151,255,0.1)]">
-                                                {activeScenario.userQuery}
-                                            </div>
-                                        </div>
-
-                                        {/* Assistant Response with Dynamic Orb State */}
-                                        <div className="flex items-start gap-3 pr-4">
-                                            <div className="mt-1 shrink-0">
-                                                <SilviOrb status={activeScenario.status} size={28} showGlow={false} interactive={false} />
-                                            </div>
-                                            <div className="flex-1 rounded-2xl rounded-tl-sm border border-parchment-shadow bg-white/[0.04] p-4 text-xs leading-relaxed max-w-[92%] backdrop-blur-md">
-                                                {activeScenario.renderResponse()}
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                </AnimatePresence>
-                            </div>
-
-                            {/* Console Input Bar */}
-                            <div className="p-4 border-t border-parchment-shadow bg-white/[0.01] flex items-center gap-3">
-                                <div className="flex-1 bg-white/[0.04] border border-parchment-shadow rounded-xl px-3.5 py-2 text-xs text-[#a5a2a5] flex items-center justify-between">
-                                    <span>Ask Silvi to find, organize, or protect files...</span>
-                                    <span className="font-mono text-[10px] text-driftwood">⌘ + J</span>
-                                </div>
-                                <button className="size-8 rounded-lg bg-[#00f575] text-black flex items-center justify-center hover:bg-[#00f575]/90 transition-all cursor-pointer shadow-[0_0_12px_rgba(0,245,117,0.3)]">
-                                    <ArrowRight size={14} />
+                                        <Icon size={16} aria-hidden />
+                                    </span>
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-semibold text-[#e5e7e6]">{scenario.label}</span>
+                                        <span className="hidden text-xs text-[#bbbbbb] sm:block">{scenario.hint}</span>
+                                    </span>
                                 </button>
-                            </div>
-                        </motion.div>
+                            );
+                        })}
                     </div>
+                </div>
 
+                {/* Right: frosted chat panel */}
+                <div className="relative lg:col-span-7">
+                    {/* Local light under the panel so the frost has something to blur */}
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute -inset-10 bg-[radial-gradient(closest-side,rgba(163,129,255,0.16),transparent)]"
+                    />
+
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true, amount: 0 }}
+                        transition={{ duration: 0.5, ease: EASE_OUT }}
+                        className="glass-strong relative overflow-hidden rounded-lg"
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <SilviOrb status={status} size={36} showGlow={false} showRings interactive={false} />
+                                <div className="min-w-0">
+                                    <p className="text-sm font-bold text-[#e5e7e6]">Silvi</p>
+                                    <p className="text-xs text-[#bbbbbb]">Example conversation</p>
+                                </div>
+                            </div>
+                            <span className="badge-harvest shrink-0 px-2.5 py-1 font-mono text-xs">{badge}</span>
+                        </div>
+
+                        {/* Conversation */}
+                        <div aria-live="polite" className="flex min-h-[360px] flex-col justify-center p-5 sm:p-6">
+                            <AnimatePresence mode="wait" initial={false}>
+                                <motion.div
+                                    key={active.id}
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: EASE_OUT } }}
+                                    exit={{ opacity: 0, y: -6, transition: { duration: 0.15, ease: EASE_OUT } }}
+                                    className="space-y-4 text-sm leading-relaxed"
+                                >
+                                    <div className="flex justify-end pl-8">
+                                        <p className="max-w-[90%] rounded-2xl rounded-tr-md border border-[#a381ff]/30 bg-[rgba(163,129,255,0.14)] px-4 py-3 text-[#e5e7e6]">
+                                            {active.userQuery}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-start gap-3">
+                                        <div className="mt-1 shrink-0">
+                                            <SilviOrb status={status} size={28} showGlow={false} interactive={false} />
+                                        </div>
+                                        <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-white/10 bg-white/[0.04] p-4 text-[#e5e7e6]">
+                                            {active.renderResponse(decision, setDecision)}
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
+
+                        {/* Input bar (static sample; send plays the next example) */}
+                        <div className="flex items-center gap-3 border-t border-white/10 p-4">
+                            <div className="flex min-h-11 flex-1 items-center justify-between gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 text-sm text-[#bbbbbb]">
+                                <span className="truncate">Ask Silvi to find, move or share a file</span>
+                                <kbd className="hidden shrink-0 font-mono text-xs text-[#bbbbbb] pointer-fine:inline">
+                                    Ctrl / ⌘ J
+                                </kbd>
+                            </div>
+                            <button
+                                type="button"
+                                aria-label="Send to Silvi"
+                                onClick={() => select(scenarios[(index + 1) % scenarios.length].id)}
+                                className={"btn-primary-harvest flex size-11 shrink-0 items-center justify-center " + focusRing}
+                            >
+                                <ArrowUp size={18} aria-hidden />
+                            </button>
+                        </div>
+                    </motion.div>
                 </div>
             </div>
         </section>
     );
 }
-

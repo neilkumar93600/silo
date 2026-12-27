@@ -7,8 +7,8 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 const SHOWCASE_SLIDES = [
   {
-    title: "Zero-Knowledge Encryption",
-    subtitle: "Client-side encrypted file vaults with isolated key scopes.",
+    title: "Private by default",
+    subtitle: "Files stay visible only to you until you share them.",
     tag: "Cosmos Storage",
   },
   {
@@ -17,9 +17,9 @@ const SHOWCASE_SLIDES = [
     tag: "Decentralized Access",
   },
   {
-    title: "End-to-End Vault Privacy",
+    title: "Revocable sharing",
     subtitle: "Your media & documents remain sealed until explicit access is granted.",
-    tag: "End-to-End Vault",
+    tag: "Revocable",
   },
 ]
 
@@ -63,7 +63,7 @@ export function AuthPanel() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="rounded-full border border-lavender-mist bg-eclipse-black/80 px-4 py-1.5 font-mono text-[11px] text-ink-black backdrop-blur-md transition-all hover:border-laser-violet hover:text-laser-violet"
+            className="rounded-full border border-lavender-mist bg-eclipse-black/80 px-4 py-1.5 font-mono text-[11px] text-ink-black backdrop-blur-md transition hover:border-laser-violet hover:text-laser-violet"
           >
             Explore
           </Link>
@@ -74,7 +74,7 @@ export function AuthPanel() {
       <div className="relative z-10 mt-auto flex items-end justify-between gap-4">
         {/* Creator / Feature Badge */}
         <div className="flex items-center gap-3">
-          <div className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-laser-violet p-[2px] shadow-[0_0_20px_rgba(185,151,255,0.4)]">
+          <div className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-laser-violet p-[2px] shadow-[0_0_20px_rgba(250,93,0,0.4)]">
             <div className="flex size-full items-center justify-center rounded-full bg-eclipse-black font-mono text-sm font-bold text-laser-violet">
               S
             </div>
@@ -90,14 +90,14 @@ export function AuthPanel() {
           <button
             onClick={prevSlide}
             aria-label="Previous slide"
-            className="flex size-9 items-center justify-center rounded-full border border-lavender-mist bg-eclipse-black/90 text-ink-black backdrop-blur-md transition-all hover:border-laser-violet hover:text-laser-violet active:scale-95 cursor-pointer shadow-sm"
+            className="flex size-9 items-center justify-center rounded-full border border-lavender-mist bg-eclipse-black/90 text-ink-black backdrop-blur-md transition hover:border-laser-violet hover:text-laser-violet active:scale-95 cursor-pointer shadow-sm"
           >
             <ArrowLeftIcon className="size-4.5" />
           </button>
           <button
             onClick={nextSlide}
             aria-label="Next slide"
-            className="flex size-9 items-center justify-center rounded-full border border-lavender-mist bg-eclipse-black/90 text-ink-black backdrop-blur-md transition-all hover:border-laser-violet hover:text-laser-violet active:scale-95 cursor-pointer shadow-sm"
+            className="flex size-9 items-center justify-center rounded-full border border-lavender-mist bg-eclipse-black/90 text-ink-black backdrop-blur-md transition hover:border-laser-violet hover:text-laser-violet active:scale-95 cursor-pointer shadow-sm"
           >
             <ArrowRightIcon className="size-4.5" />
           </button>

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ShowcaseLogin } from "@/components/auth/ShowcaseLogin";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/auth/PasswordInput";
-import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+
+// Pill input from the glass system; 16px text everywhere (no iOS zoom).
+const FIELD = "input-harvest h-12 px-5 text-base md:text-base placeholder:text-ash-wisp";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,35 +48,28 @@ export default function LoginPage() {
 
   return (
     <AuthLayout showcase={<ShowcaseLogin />}>
-      <div className="flex flex-col space-y-6">
-        <div className="animate-fade-in-up">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00f575]/10 border border-[#00f575]/25 text-[10px] font-mono text-[#00f575] mb-3">
-            <Lock className="size-3" />
-            <span>Encrypted Session</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#f1f0ec] mb-2">
-            Access Your{" "}
-            <span className="bg-gradient-to-r from-[#b997ff] via-[#ff9efa] to-[#00f575] bg-clip-text text-transparent">
-              Vault
-            </span>
-          </h1>
-          <p className="text-sm text-[#d0c9c4] leading-relaxed">
-            Enter your credentials to unlock client-side decrypted files.
+      <div className="flex flex-col gap-7">
+        <div>
+          <p className="badge-harvest mb-4 inline-flex items-center gap-1.5 px-3 py-1 font-mono text-xs">
+            <Lock className="size-3.5" aria-hidden="true" />
+            Secure sign-in
           </p>
+          <h1 className="mb-2.5 text-4xl font-bold leading-[1.02] tracking-[-0.03em] text-paper-white sm:text-[2.75rem]">
+            Open your <span className="text-[#c9b6ff]">vault</span>
+          </h1>
+          <p className="text-base leading-relaxed text-silver-smoke">Sign in to get back to your files.</p>
         </div>
 
-        <form
-          className="space-y-4 animate-fade-in-up stagger-1"
-          onSubmit={handleSubmit}
-        >
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
-              Email Address
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email-address" className="pl-1 text-sm font-medium text-silver-smoke">
+              Email address
             </label>
             <Input
+              id="email-address"
               type="email"
               placeholder="alex@company.com"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-12 rounded-xl px-4 transition-all duration-200"
+              className={FIELD}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -82,21 +77,22 @@ export default function LoginPage() {
             />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#a5a2a5]">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between pl-1">
+              <label htmlFor="password" className="text-sm font-medium text-silver-smoke">
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs text-[#a5a2a5] hover:text-[#b997ff] transition-colors cursor-pointer"
+                className="rounded py-1 text-sm text-silver-smoke underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#c9b6ff] hover:decoration-[#c9b6ff] focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Forgot password?
               </Link>
             </div>
             <PasswordInput
-              placeholder="••••••••"
-              className="bg-white/[0.04] border-parchment-shadow hover:border-parchment-shadow focus:border-[#b997ff] text-[#f1f0ec] placeholder-driftwood h-12 rounded-xl px-4 transition-all duration-200"
+              id="password"
+              placeholder="Your password"
+              className={FIELD}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -105,13 +101,13 @@ export default function LoginPage() {
           </div>
 
           {authError && (
-            <p className="text-xs text-[#ff5632] bg-[#ff5632]/10 border border-[#ff5632]/25 rounded-xl px-3.5 py-2.5 font-mono">
+            <p className="rounded-2xl border border-destructive/35 bg-destructive/10 px-4 py-3 text-sm text-[#fca5a5]">
               {authError}
               {needsVerification && (
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="ml-2 underline underline-offset-2 hover:text-[#f1f0ec] cursor-pointer"
+                  className="ml-2 inline-flex min-h-6 items-center rounded font-semibold underline underline-offset-2 transition-colors hover:text-paper-white focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   Enter code
                 </button>
@@ -119,24 +115,26 @@ export default function LoginPage() {
             </p>
           )}
 
-          <Button
+          <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl font-bold mt-2 bg-[#00f575] hover:bg-[#00f575]/90 text-black shadow-[0_0_20px_rgba(0,245,117,0.35)] transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+            className="btn-primary-harvest mt-1 inline-flex h-12 w-full items-center justify-center gap-2 text-base focus-visible:outline-2 focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Decrypting & Signing In…" : "Sign In to Vault"}
-            {!loading && <ArrowRight className="w-4 h-4 ml-1.5" />}
-          </Button>
+            {loading ? "Signing in…" : "Sign in"}
+            {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
+          </button>
         </form>
 
-        <p className="text-center text-[#d0c9c4] text-xs sm:text-sm animate-fade-in-up stagger-2">
+        <p className="text-center text-sm text-silver-smoke">
           New to Silo?{" "}
-          <Link href="/signup" className="text-[#00f575] font-semibold hover:underline cursor-pointer">
-            Create an account (5 GB Free)
+          <Link
+            href="/signup"
+            className="rounded font-semibold text-[#c9b6ff] underline decoration-[#c9b6ff]/40 underline-offset-4 transition-colors hover:decoration-[#c9b6ff] focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Create a free account with 5 GB
           </Link>
         </p>
       </div>
     </AuthLayout>
   );
 }
-

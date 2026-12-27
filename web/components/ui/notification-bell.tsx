@@ -21,10 +21,12 @@ import { cn } from "@/lib/utils";
 const SURFACE = "bg-card border border-border";
 const GLYPH = "text-foreground";
 
+// Label colors are AA on each fill: #141414 on #ef4444 is 4.9:1 (white is 3.8:1), on #a381ff 6.3:1.
+// violet was bg-chart-2, a token this theme never defines, so the badge rendered transparent.
 const COLORS = {
-  red: "bg-destructive",
-  green: "bg-primary",
-  violet: "bg-chart-2",
+  red: "bg-destructive text-[#141414]",
+  green: "bg-primary text-primary-foreground",
+  violet: "bg-primary text-primary-foreground",
 } as const;
 
 // all sizes are a fraction of the size prop
@@ -241,7 +243,7 @@ function CountBadge({
         >
           {!dot && (
             <span
-              className="flex font-semibold leading-none tracking-tight text-white"
+              className="flex font-semibold leading-none tracking-tight"
               // digits need the same width or the columns shift
               style={{ fontVariantNumeric: "tabular-nums" }}
             >

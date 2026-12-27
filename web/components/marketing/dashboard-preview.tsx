@@ -6,7 +6,7 @@ const rows = [
 
 export function DashboardPreview() {
   return (
-    <div className="relative overflow-hidden rounded-[20px] border border-lavender-mist bg-eclipse-black text-left shadow-[0_0_60px_rgba(185,151,255,0.15)]">
+    <div className="relative overflow-hidden rounded-[20px] border border-lavender-mist bg-eclipse-black text-left shadow-[0_0_60px_rgba(250,93,0,0.15)]">
       {/* Top window bar */}
       <div className="flex items-center justify-between border-b border-lavender-mist bg-cream-canvas/60 px-4 py-3">
         <div className="flex items-center gap-2">

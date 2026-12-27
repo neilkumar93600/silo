@@ -70,7 +70,7 @@ export function RevocableLinkIcon({ size = 24, className, ...props }: BaseIconPr
     >
       <path d="M 10 13 A 5 5 0 0 0 17 13 L 19 11 A 5 5 0 0 0 12 4 L 10 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M 14 11 A 5 5 0 0 0 7 11 L 5 13 A 5 5 0 0 0 12 20 L 14 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <line x1="3" y1="3" x2="21" y2="21" stroke="#fa5d00" strokeWidth="2" strokeLinecap="round" />
+      <line x1="3" y1="3" x2="21" y2="21" stroke="#a381ff" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -93,8 +93,8 @@ export function DirectGrantIcon({ size = 24, className, ...props }: BaseIconProp
     >
       <path d="M 16 21 V 19 C 16 16.79 14.21 15 12 15 D 8 15 C 5.79 15 4 16.79 4 19 V 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <circle cx="10" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
-      <circle cx="18" cy="11" r="3" stroke="#fa5d00" strokeWidth="1.5" />
-      <path d="M 18 9.5 V 12.5 M 16.5 11 H 19.5" stroke="#fa5d00" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="18" cy="11" r="3" stroke="#a381ff" strokeWidth="1.5" />
+      <path d="M 18 9.5 V 12.5 M 16.5 11 H 19.5" stroke="#a381ff" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }

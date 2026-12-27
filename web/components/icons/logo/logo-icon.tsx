@@ -34,55 +34,55 @@ export function LogoIcon({
       <defs>
         {/* Left Lobe (Larger & Taller Harvest Flame Cloud Puff) */}
         <linearGradient id="silo-icon-leftGrad" x1="15%" y1="10%" x2="85%" y2="90%">
-          <stop offset="0%" stopColor="#c2410c" />
-          <stop offset="30%" stopColor="#ea580c" />
-          <stop offset="60%" stopColor="#fa5d00" />
-          <stop offset="85%" stopColor="#ff7a1f" />
-          <stop offset="100%" stopColor="#ffab5c" />
+          <stop offset="0%" stopColor="#7c5ce0" />
+          <stop offset="30%" stopColor="#8b6cf0" />
+          <stop offset="60%" stopColor="#a381ff" />
+          <stop offset="85%" stopColor="#b394ff" />
+          <stop offset="100%" stopColor="#d4c4ff" />
         </linearGradient>
 
         <radialGradient id="silo-icon-leftGlow" cx="35%" cy="52%" r="55%">
-          <stop offset="0%" stopColor="#ffd8a8" stopOpacity="0.95" />
-          <stop offset="45%" stopColor="#ffb347" stopOpacity="0.8" />
-          <stop offset="75%" stopColor="#fa5d00" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#c2410c" stopOpacity="0" />
+          <stop offset="0%" stopColor="#e6dcff" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#c2a8ff" stopOpacity="0.8" />
+          <stop offset="75%" stopColor="#a381ff" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#7c5ce0" stopOpacity="0" />
         </radialGradient>
 
         <linearGradient id="silo-icon-leftRim" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffd8a8" stopOpacity="0.95" />
-          <stop offset="40%" stopColor="#fa5d00" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#fee3b5" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#e6dcff" stopOpacity="0.95" />
+          <stop offset="40%" stopColor="#a381ff" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#c9b6ff" stopOpacity="0.95" />
         </linearGradient>
 
         {/* Right Lobe (Smaller & Lower Marigold Capsule) */}
         <linearGradient id="silo-icon-rightGrad" x1="15%" y1="15%" x2="90%" y2="90%">
-          <stop offset="0%" stopColor="#f59e0b" />
-          <stop offset="25%" stopColor="#fbbf24" />
-          <stop offset="55%" stopColor="#fcd34d" />
-          <stop offset="85%" stopColor="#fee3b5" />
-          <stop offset="100%" stopColor="#fff3d6" />
+          <stop offset="0%" stopColor="#9a7cf5" />
+          <stop offset="25%" stopColor="#b9a0ff" />
+          <stop offset="55%" stopColor="#cdb9ff" />
+          <stop offset="85%" stopColor="#c9b6ff" />
+          <stop offset="100%" stopColor="#f3eeff" />
         </linearGradient>
 
         <radialGradient id="silo-icon-rightGlow" cx="72%" cy="60%" r="50%">
-          <stop offset="0%" stopColor="#fff3d6" stopOpacity="0.95" />
-          <stop offset="45%" stopColor="#fee3b5" stopOpacity="0.8" />
-          <stop offset="75%" stopColor="#fbbf24" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#b45309" stopOpacity="0" />
+          <stop offset="0%" stopColor="#f3eeff" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#c9b6ff" stopOpacity="0.8" />
+          <stop offset="75%" stopColor="#b9a0ff" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#5b3fc4" stopOpacity="0" />
         </radialGradient>
 
         <linearGradient id="silo-icon-rightRim" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fff3d6" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#fcd34d" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#ffedc2" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#f3eeff" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#cdb9ff" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#ece4ff" stopOpacity="0.95" />
         </linearGradient>
 
         {/* Frosted Glass Pin */}
         <linearGradient id="silo-icon-pinBody" x1="50%" y1="0%" x2="50%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.99" />
           <stop offset="22%" stopColor="#f1f0ec" stopOpacity="0.96" />
-          <stop offset="50%" stopColor="#e3d6c5" stopOpacity="0.88" />
+          <stop offset="50%" stopColor="#d9d3e6" stopOpacity="0.88" />
           <stop offset="72%" stopColor="#c0bbb6" stopOpacity="0.65" />
-          <stop offset="90%" stopColor="#e3d6c5" stopOpacity="0.78" />
+          <stop offset="90%" stopColor="#d9d3e6" stopOpacity="0.78" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.92" />
         </linearGradient>
 
